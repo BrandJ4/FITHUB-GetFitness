@@ -1,0 +1,10 @@
+{
+  "description": "Centraliza la gestión de socios, membresías, asistencias y rutinas para gimnasios pequeños, facilitando seguimiento personalizado y comunicación interna.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

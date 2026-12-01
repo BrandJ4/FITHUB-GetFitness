@@ -1,0 +1,22 @@
+{
+  "name": "FitHub PWA - GET FITNESS GYM",
+  "short_name": "FitHub PWA",
+  "description": "Gestión de socios, membresías, seguimiento inteligente y FitChain Ledger de GET FITNESS GYM.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8FAFC",
+  "theme_color": "#111916",
+  "lang": "es-PE",
+  "categories": ["business", "fitness", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Registrar pago", "short_name": "Pago", "url": "/?view=acceso" },
+    { "name": "Auditoría FitChain", "short_name": "FitChain", "url": "/?view=reportes" }
+  ]
+}

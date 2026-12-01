@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111916" />
+    <title>Sin conexión · FitHub PWA</title>
+    <style>
+      *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F8FAFC;color:#111916;font-family:"Segoe UI",system-ui,sans-serif;padding:24px}
+      .box{max-width:430px;text-align:center;background:#fff;border:1px solid #E2E8F0;border-radius:18px;padding:34px;box-shadow:0 12px 40px rgba(17,25,22,.07)}
+      .logo{width:58px;height:58px;border-radius:16px;background:#10B981;color:#111916;display:grid;place-items:center;font:900 34px "Segoe UI",sans-serif;margin:0 auto 20px;transform:skew(-5deg)}
+      h1{font-size:24px;margin:0 0 10px}p{color:#64748B;font-size:14px;line-height:1.6;margin:0 0 22px}
+      button{height:44px;padding:0 20px;border:0;border-radius:10px;background:#111916;color:#fff;font-weight:700;cursor:pointer}
+      small{display:block;color:#94A3B8;font-size:11px;margin-top:16px}
+    </style>
+  </head>
+  <body>
+    <main class="box">
+      <div class="logo">F</div>
+      <h1>FitHub PWA está sin conexión</h1>
+      <p>Las pantallas ya visitadas pueden mostrar datos guardados. Para registrar pagos o cargar información necesitas volver a conectarte a la API.</p>
+      <button onclick="location.reload()">Reintentar</button>
+      <small>GET FITNESS GYM · Modo offline</small>
+    </main>
+  </body>
+</html>

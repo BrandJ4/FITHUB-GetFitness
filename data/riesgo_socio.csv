@@ -1,0 +1,601 @@
+id_socio,prob_abandono,nivel_riesgo,accion_seguimiento,rutina_recomendada,rutina_actual,cambiar_rutina
+1,0.313,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+2,0.389,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+3,0.059,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+4,0.217,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+5,0.535,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Resistencia y funcional,1
+6,0.77,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Hipertrofia (pesas),1
+7,0.068,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+8,0.153,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+9,0.089,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+10,0.089,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+11,0.308,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+12,0.404,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+13,0.803,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Cardio + fuerza ligera,1
+14,0.686,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+15,0.248,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Hipertrofia (pesas),1
+16,0.111,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Hipertrofia (pesas),1
+17,0.453,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Rutina mixta guiada,0
+18,0.39,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+19,0.764,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+20,0.243,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+21,0.951,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+22,0.154,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Cardio + fuerza ligera,1
+23,0.829,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Hipertrofia (pesas),1
+24,0.619,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+25,0.594,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+26,0.127,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+27,0.732,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+28,0.865,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+29,0.67,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Hipertrofia (pesas),0
+30,0.257,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+31,0.694,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Hipertrofia (pesas),0
+32,0.533,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+33,0.23,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+34,0.826,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Cardio + fuerza ligera,1
+35,0.836,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Cardio + fuerza ligera,1
+36,0.436,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+37,0.711,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Rutina mixta guiada,1
+38,0.259,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+39,0.848,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Hipertrofia (pesas),1
+40,0.72,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+41,0.859,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+42,0.645,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Hipertrofia (pesas),1
+43,0.672,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+44,0.806,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+45,0.712,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+46,0.255,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+47,0.323,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Resistencia y funcional,1
+48,0.947,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Rutina mixta guiada,1
+49,0.877,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Cardio + fuerza ligera,1
+50,0.88,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+51,0.707,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+52,0.34,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+53,0.125,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+54,0.647,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Hipertrofia (pesas),0
+55,0.373,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Rutina mixta guiada,1
+56,0.818,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Hipertrofia (pesas),1
+57,0.817,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Rutina mixta guiada,1
+58,0.178,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+59,0.232,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+60,0.44,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+61,0.092,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+62,0.298,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+63,0.952,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Rutina mixta guiada,0
+64,0.293,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+65,0.726,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Resistencia y funcional,1
+66,0.836,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+67,0.355,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Rutina mixta guiada,1
+68,0.771,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+69,0.384,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+70,0.808,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+71,0.175,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+72,0.09,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+73,0.652,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Rutina mixta guiada,0
+74,0.761,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Rutina mixta guiada,1
+75,0.216,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+76,0.849,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Resistencia y funcional,1
+77,0.729,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+78,0.1,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+79,0.681,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Rutina mixta guiada,0
+80,0.234,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+81,0.915,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Hipertrofia (pesas),1
+82,0.807,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Rutina mixta guiada,1
+83,0.84,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Hipertrofia (pesas),1
+84,0.453,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+85,0.815,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Rutina mixta guiada,0
+86,0.685,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Hipertrofia (pesas),1
+87,0.753,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+88,0.861,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+89,0.687,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+90,0.857,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Hipertrofia (pesas),1
+91,0.302,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+92,0.651,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Hipertrofia (pesas),1
+93,0.312,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+94,0.498,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Hipertrofia (pesas),0
+95,0.22,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Rutina mixta guiada,1
+96,0.331,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+97,0.324,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+98,0.19,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+99,0.172,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Cardio + fuerza ligera,1
+100,0.146,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+101,0.227,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+102,0.363,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+103,0.335,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+104,0.321,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+105,0.224,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+106,0.223,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+107,0.725,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Rutina mixta guiada,1
+108,0.631,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Hipertrofia (pesas),0
+109,0.581,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Rutina mixta guiada,0
+110,0.614,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+111,0.539,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Resistencia y funcional,1
+112,0.384,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+113,0.203,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+114,0.253,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Rutina mixta guiada,1
+115,0.109,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+116,0.118,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+117,0.732,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Resistencia y funcional,1
+118,0.34,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Resistencia y funcional,1
+119,0.286,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+120,0.391,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+121,0.718,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Resistencia y funcional,1
+122,0.806,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Rutina mixta guiada,1
+123,0.829,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Hipertrofia (pesas),1
+124,0.501,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Rutina mixta guiada,0
+125,0.918,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Hipertrofia (pesas),1
+126,0.181,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+127,0.486,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Rutina mixta guiada,1
+128,0.304,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+129,0.252,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Resistencia y funcional,1
+130,0.452,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Hipertrofia (pesas),0
+131,0.043,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+132,0.835,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+133,0.699,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+134,0.745,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Cardio + fuerza ligera,1
+135,0.065,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+136,0.777,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+137,0.295,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+138,0.059,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+139,0.782,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+140,0.655,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Hipertrofia (pesas),0
+141,0.791,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+142,0.15,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Hipertrofia (pesas),1
+143,0.723,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Hipertrofia (pesas),1
+144,0.233,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Resistencia y funcional,1
+145,0.831,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+146,0.502,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+147,0.295,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+148,0.736,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Rutina mixta guiada,1
+149,0.097,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Rutina mixta guiada,1
+150,0.462,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+151,0.764,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+152,0.113,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+153,0.217,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+154,0.263,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+155,0.179,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+156,0.376,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+157,0.137,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Rutina mixta guiada,1
+158,0.248,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+159,0.071,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+160,0.196,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Rutina mixta guiada,1
+161,0.819,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Cardio + fuerza ligera,1
+162,0.1,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+163,0.158,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+164,0.866,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Hipertrofia (pesas),1
+165,0.335,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+166,0.474,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Hipertrofia (pesas),1
+167,0.818,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+168,0.361,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Hipertrofia (pesas),1
+169,0.074,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+170,0.619,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+171,0.885,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Resistencia y funcional,1
+172,0.87,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Rutina mixta guiada,1
+173,0.094,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+174,0.715,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Hipertrofia (pesas),1
+175,0.888,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Rutina mixta guiada,1
+176,0.222,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+177,0.864,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+178,0.093,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+179,0.118,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Cardio + fuerza ligera,1
+180,0.422,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Hipertrofia (pesas),0
+181,0.088,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+182,0.661,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+183,0.845,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Resistencia y funcional,1
+184,0.878,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Cardio + fuerza ligera,1
+185,0.779,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Resistencia y funcional,1
+186,0.482,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Rutina mixta guiada,1
+187,0.195,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Rutina mixta guiada,1
+188,0.869,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Hipertrofia (pesas),1
+189,0.877,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+190,0.468,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+191,0.087,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+192,0.304,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Resistencia y funcional,1
+193,0.453,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Hipertrofia (pesas),0
+194,0.272,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+195,0.311,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+196,0.213,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+197,0.456,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Hipertrofia (pesas),0
+198,0.691,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Rutina mixta guiada,1
+199,0.815,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Rutina mixta guiada,0
+200,0.658,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+201,0.858,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+202,0.813,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+203,0.206,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Rutina mixta guiada,1
+204,0.422,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Cardio + fuerza ligera,1
+205,0.214,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+206,0.203,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Resistencia y funcional,1
+207,0.763,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+208,0.367,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+209,0.51,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Hipertrofia (pesas),1
+210,0.672,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+211,0.324,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+212,0.43,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+213,0.155,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Hipertrofia (pesas),1
+214,0.117,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+215,0.114,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+216,0.553,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+217,0.312,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+218,0.836,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Hipertrofia (pesas),1
+219,0.443,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Rutina mixta guiada,0
+220,0.128,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Hipertrofia (pesas),1
+221,0.398,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Resistencia y funcional,1
+222,0.271,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+223,0.7,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Rutina mixta guiada,1
+224,0.804,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+225,0.087,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+226,0.61,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+227,0.571,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+228,0.122,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+229,0.669,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Resistencia y funcional,1
+230,0.373,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Rutina mixta guiada,1
+231,0.194,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Rutina mixta guiada,1
+232,0.209,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+233,0.858,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+234,0.686,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Cardio + fuerza ligera,1
+235,0.177,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Resistencia y funcional,1
+236,0.872,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+237,0.843,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+238,0.145,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+239,0.299,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+240,0.143,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Cardio + fuerza ligera,1
+241,0.889,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+242,0.119,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Cardio + fuerza ligera,1
+243,0.889,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Rutina mixta guiada,1
+244,0.419,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Resistencia y funcional,1
+245,0.769,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Rutina mixta guiada,0
+246,0.769,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+247,0.85,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Rutina mixta guiada,1
+248,0.117,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Cardio + fuerza ligera,1
+249,0.616,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+250,0.26,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Hipertrofia (pesas),1
+251,0.52,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+252,0.174,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Resistencia y funcional,1
+253,0.178,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+254,0.458,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+255,0.763,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Rutina mixta guiada,0
+256,0.612,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+257,0.737,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+258,0.183,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+259,0.767,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+260,0.798,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+261,0.662,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+262,0.822,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Hipertrofia (pesas),1
+263,0.53,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Resistencia y funcional,1
+264,0.348,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+265,0.258,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+266,0.314,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Resistencia y funcional,1
+267,0.681,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Resistencia y funcional,1
+268,0.11,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+269,0.945,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Cardio + fuerza ligera,1
+270,0.091,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+271,0.271,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+272,0.391,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Hipertrofia (pesas),1
+273,0.58,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+274,0.332,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Hipertrofia (pesas),1
+275,0.236,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+276,0.671,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Rutina mixta guiada,1
+277,0.21,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+278,0.137,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+279,0.283,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+280,0.922,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+281,0.514,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+282,0.758,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+283,0.839,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+284,0.432,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Rutina mixta guiada,0
+285,0.17,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+286,0.141,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Hipertrofia (pesas),1
+287,0.449,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+288,0.81,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Cardio + fuerza ligera,1
+289,0.276,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+290,0.763,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Cardio + fuerza ligera,1
+291,0.226,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+292,0.605,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+293,0.22,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Cardio + fuerza ligera,1
+294,0.387,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Hipertrofia (pesas),1
+295,0.63,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Cardio + fuerza ligera,1
+296,0.42,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Rutina mixta guiada,0
+297,0.828,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+298,0.453,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Rutina mixta guiada,1
+299,0.552,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+300,0.153,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Rutina mixta guiada,1
+301,0.27,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+302,0.332,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+303,0.468,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Resistencia y funcional,1
+304,0.843,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Hipertrofia (pesas),1
+305,0.64,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Hipertrofia (pesas),0
+306,0.778,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+307,0.137,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Hipertrofia (pesas),1
+308,0.734,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Rutina mixta guiada,0
+309,0.245,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+310,0.109,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+311,0.222,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Resistencia y funcional,1
+312,0.884,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Hipertrofia (pesas),1
+313,0.051,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+314,0.157,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+315,0.259,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+316,0.357,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+317,0.622,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+318,0.075,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+319,0.573,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Hipertrofia (pesas),1
+320,0.495,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+321,0.254,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+322,0.155,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+323,0.846,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Rutina mixta guiada,1
+324,0.784,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+325,0.687,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+326,0.302,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Rutina mixta guiada,1
+327,0.501,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+328,0.755,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+329,0.297,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Hipertrofia (pesas),1
+330,0.574,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Hipertrofia (pesas),0
+331,0.409,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Hipertrofia (pesas),0
+332,0.12,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+333,0.446,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+334,0.798,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Rutina mixta guiada,1
+335,0.1,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+336,0.27,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+337,0.179,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+338,0.886,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+339,0.124,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+340,0.372,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+341,0.393,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Resistencia y funcional,1
+342,0.653,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+343,0.826,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Rutina mixta guiada,0
+344,0.78,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Rutina mixta guiada,0
+345,0.279,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+346,0.178,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+347,0.734,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+348,0.428,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+349,0.274,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+350,0.302,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Rutina mixta guiada,1
+351,0.193,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+352,0.368,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+353,0.272,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+354,0.693,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Resistencia y funcional,1
+355,0.45,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+356,0.708,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Hipertrofia (pesas),1
+357,0.788,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+358,0.788,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Rutina mixta guiada,1
+359,0.831,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+360,0.819,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+361,0.449,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+362,0.27,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+363,0.072,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+364,0.834,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Rutina mixta guiada,1
+365,0.794,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+366,0.416,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Resistencia y funcional,1
+367,0.846,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+368,0.686,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Hipertrofia (pesas),1
+369,0.851,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+370,0.781,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+371,0.331,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+372,0.103,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+373,0.297,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+374,0.227,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+375,0.768,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+376,0.62,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+377,0.949,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+378,0.542,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+379,0.787,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Rutina mixta guiada,0
+380,0.844,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+381,0.764,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+382,0.536,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+383,0.771,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+384,0.691,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Rutina mixta guiada,1
+385,0.786,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Rutina mixta guiada,1
+386,0.057,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+387,0.692,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+388,0.167,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+389,0.752,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+390,0.101,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+391,0.932,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+392,0.893,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Resistencia y funcional,1
+393,0.624,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Rutina mixta guiada,1
+394,0.61,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Rutina mixta guiada,0
+395,0.604,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+396,0.136,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+397,0.872,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+398,0.585,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+399,0.831,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+400,0.705,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+401,0.827,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+402,0.531,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+403,0.501,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+404,0.16,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+405,0.838,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Hipertrofia (pesas),1
+406,0.764,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+407,0.108,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+408,0.139,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Resistencia y funcional,1
+409,0.128,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+410,0.033,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Hipertrofia (pesas),1
+411,0.299,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+412,0.406,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Rutina mixta guiada,1
+413,0.111,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+414,0.115,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+415,0.475,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+416,0.149,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Hipertrofia (pesas),1
+417,0.239,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+418,0.759,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+419,0.744,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+420,0.395,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+421,0.139,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+422,0.506,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+423,0.077,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+424,0.636,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Hipertrofia (pesas),0
+425,0.15,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+426,0.22,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Rutina mixta guiada,1
+427,0.227,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+428,0.459,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+429,0.8,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+430,0.902,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+431,0.669,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+432,0.8,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+433,0.077,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+434,0.101,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Hipertrofia (pesas),1
+435,0.533,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Cardio + fuerza ligera,1
+436,0.292,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Resistencia y funcional,1
+437,0.205,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+438,0.252,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+439,0.349,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Rutina mixta guiada,1
+440,0.782,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+441,0.273,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+442,0.729,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+443,0.099,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+444,0.133,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+445,0.138,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Rutina mixta guiada,1
+446,0.462,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Resistencia y funcional,1
+447,0.134,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+448,0.358,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+449,0.118,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+450,0.538,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+451,0.154,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Hipertrofia (pesas),1
+452,0.397,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Cardio + fuerza ligera,1
+453,0.702,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Rutina mixta guiada,0
+454,0.836,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+455,0.787,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Rutina mixta guiada,1
+456,0.295,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+457,0.855,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+458,0.78,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+459,0.532,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Rutina mixta guiada,1
+460,0.338,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+461,0.218,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Hipertrofia (pesas),1
+462,0.765,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+463,0.712,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Rutina mixta guiada,1
+464,0.773,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Rutina mixta guiada,0
+465,0.818,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+466,0.368,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+467,0.628,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+468,0.669,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Rutina mixta guiada,0
+469,0.232,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+470,0.518,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+471,0.179,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+472,0.851,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+473,0.869,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+474,0.864,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Rutina mixta guiada,1
+475,0.149,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Hipertrofia (pesas),1
+476,0.166,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+477,0.286,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+478,0.395,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Resistencia y funcional,1
+479,0.922,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+480,0.07,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+481,0.627,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+482,0.183,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+483,0.083,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+484,0.353,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Cardio + fuerza ligera,1
+485,0.226,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+486,0.378,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+487,0.828,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Hipertrofia (pesas),0
+488,0.519,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Rutina mixta guiada,0
+489,0.786,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Hipertrofia (pesas),1
+490,0.23,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+491,0.555,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Cardio + fuerza ligera,1
+492,0.069,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+493,0.119,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+494,0.828,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Rutina mixta guiada,0
+495,0.269,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Rutina mixta guiada,1
+496,0.213,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+497,0.496,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+498,0.168,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Hipertrofia (pesas),1
+499,0.675,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+500,0.332,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+501,0.22,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+502,0.444,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Rutina mixta guiada,0
+503,0.81,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Hipertrofia (pesas),1
+504,0.635,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+505,0.255,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+506,0.054,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+507,0.275,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Rutina mixta guiada,1
+508,0.406,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+509,0.478,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+510,0.529,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Hipertrofia (pesas),1
+511,0.253,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Rutina mixta guiada,1
+512,0.175,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+513,0.122,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Cardio + fuerza ligera,1
+514,0.118,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Cardio + fuerza ligera,1
+515,0.277,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+516,0.732,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Rutina mixta guiada,1
+517,0.054,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+518,0.373,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+519,0.537,Medio,Mensaje de WhatsApp de recordatorio,Hipertrofia (pesas),Resistencia y funcional,1
+520,0.526,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Rutina mixta guiada,0
+521,0.297,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+522,0.131,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+523,0.247,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+524,0.702,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+525,0.167,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+526,0.899,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+527,0.707,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+528,0.345,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+529,0.824,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Cardio + fuerza ligera,1
+530,0.602,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+531,0.354,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+532,0.521,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+533,0.377,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+534,0.283,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+535,0.18,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+536,0.79,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+537,0.221,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+538,0.066,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+539,0.772,Alto,Contacto del entrenador o recepción en 24 horas,Hipertrofia (pesas),Resistencia y funcional,1
+540,0.315,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Rutina mixta guiada,1
+541,0.682,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+542,0.453,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+543,0.76,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+544,0.175,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+545,0.697,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+546,0.212,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+547,0.802,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Hipertrofia (pesas),1
+548,0.248,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+549,0.88,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Hipertrofia (pesas),1
+550,0.799,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+551,0.633,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Hipertrofia (pesas),1
+552,0.764,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Resistencia y funcional,1
+553,0.854,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Rutina mixta guiada,1
+554,0.232,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Resistencia y funcional,1
+555,0.053,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+556,0.076,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+557,0.233,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+558,0.187,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+559,0.703,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Cardio + fuerza ligera,1
+560,0.066,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+561,0.177,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Cardio + fuerza ligera,1
+562,0.252,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+563,0.064,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+564,0.497,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+565,0.328,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Rutina mixta guiada,1
+566,0.213,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Hipertrofia (pesas),1
+567,0.362,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+568,0.125,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+569,0.407,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Rutina mixta guiada,0
+570,0.652,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Rutina mixta guiada,0
+571,0.542,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Rutina mixta guiada,1
+572,0.887,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Rutina mixta guiada,0
+573,0.356,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+574,0.751,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+575,0.214,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+576,0.257,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Hipertrofia (pesas),0
+577,0.07,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+578,0.785,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Rutina mixta guiada,0
+579,0.443,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+580,0.628,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+581,0.184,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+582,0.685,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+583,0.315,Bajo,"Sin acción, mantener seguimiento normal",Cardio + fuerza ligera,Cardio + fuerza ligera,0
+584,0.62,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+585,0.116,Bajo,"Sin acción, mantener seguimiento normal",Rutina mixta guiada,Rutina mixta guiada,0
+586,0.908,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+587,0.365,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Hipertrofia (pesas),1
+588,0.498,Medio,Mensaje de WhatsApp de recordatorio,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+589,0.743,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+590,0.679,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Resistencia y funcional,0
+591,0.918,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Resistencia y funcional,0
+592,0.718,Alto,Contacto del entrenador o recepción en 24 horas,Resistencia y funcional,Hipertrofia (pesas),1
+593,0.884,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Rutina mixta guiada,1
+594,0.18,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+595,0.753,Alto,Contacto del entrenador o recepción en 24 horas,Cardio + fuerza ligera,Cardio + fuerza ligera,0
+596,0.452,Medio,Mensaje de WhatsApp de recordatorio,Resistencia y funcional,Hipertrofia (pesas),1
+597,0.591,Medio,Mensaje de WhatsApp de recordatorio,Rutina mixta guiada,Hipertrofia (pesas),1
+598,0.324,Bajo,"Sin acción, mantener seguimiento normal",Resistencia y funcional,Resistencia y funcional,0
+599,0.747,Alto,Contacto del entrenador o recepción en 24 horas,Rutina mixta guiada,Rutina mixta guiada,0
+600,0.242,Bajo,"Sin acción, mantener seguimiento normal",Hipertrofia (pesas),Resistencia y funcional,1
