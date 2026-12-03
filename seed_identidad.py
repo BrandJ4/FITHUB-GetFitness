@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Identidad real de los socios + usuarios de la PWA.
+Identidad sintética de los socios + usuarios de la PWA.
 
 Genera (si no existe) data/socios_identidad.csv de forma determinista y luego
 lo importa a Supabase de forma idempotente:
@@ -70,6 +70,21 @@ def slug(texto: str) -> str:
     return "".join(c if c.isalnum() else "." for c in sin_tildes(texto).lower()).strip(".")
 
 
+def dni_sintetico(id_socio: int) -> str:
+    """Genera un DNI ficticio de ocho dígitos que comienza en 7."""
+    return f"{70_000_000 + (id_socio * 7_919) % 10_000_000:08d}"
+
+
+def _dni_unico(id_socio: int, usados: set[str]) -> str:
+    inicio = (id_socio * 7_919) % 10_000_000
+    for desplazamiento in range(10_000_000):
+        sufijo = (inicio + desplazamiento) % 10_000_000
+        dni = f"{70_000_000 + sufijo:08d}"
+        if dni not in usados:
+            return dni
+    raise RuntimeError("No quedan DNI sintéticos disponibles que empiecen en 7.")
+
+
 def generar_identidad(id_socio: int) -> dict:
     """Datos deterministas: el mismo id_socio produce siempre la misma persona."""
     rnd = random.Random(1000 + id_socio)
@@ -83,14 +98,13 @@ def generar_identidad(id_socio: int) -> dict:
     while apellido2 == apellido1:
         apellido2 = rnd.choice(APELLIDOS)
 
-    dni = str(10_000_000 + (id_socio * 7_919) % 89_999_999).zfill(8)
     telefono = f"9{rnd.randint(10_000_000, 99_999_999)}"
     email = f"{slug(nombre)}.{slug(apellido1)}.{id_socio}@{DOMINIOS[0]}"
     nacimiento = date(1965, 1, 1) + timedelta(days=rnd.randint(0, 12_000))
     return {
         "id_socio": id_socio,
         "nombre": f"{nombre} {apellido1} {apellido2}",
-        "dni": dni,
+        "dni": dni_sintetico(id_socio),
         "telefono": telefono,
         "email": email,
         "fecha_nacimiento": nacimiento.isoformat(),
@@ -98,24 +112,7 @@ def generar_identidad(id_socio: int) -> dict:
     }
 
 
-def escribir_csv(ids: list[int]) -> list[dict]:
-    filas = [generar_identidad(i) for i in ids]
-
-    # DNIs y correos únicos incluso si el hash coincidiera.
-    usados_dni: set[str] = set()
-    usados_email: set[str] = set()
-    for fila in filas:
-        while fila["dni"] in usados_dni:
-            fila["dni"] = str(int(fila["dni"]) + 1).zfill(8)
-        usados_dni.add(fila["dni"])
-        base, _, dominio = fila["email"].partition("@")
-        correo, n = fila["email"], 2
-        while correo in usados_email:
-            correo = f"{base}{n}@{dominio}"
-            n += 1
-        fila["email"] = correo
-        usados_email.add(correo)
-
+def _guardar_csv(filas: list[dict]) -> None:
     RUTA_CSV.parent.mkdir(parents=True, exist_ok=True)
     with RUTA_CSV.open("w", encoding="utf-8", newline="") as f:
         escritor = csv.DictWriter(
@@ -127,8 +124,84 @@ def escribir_csv(ids: list[int]) -> list[dict]:
         )
         escritor.writeheader()
         escritor.writerows(filas)
-    print(f"CSV generado: {RUTA_CSV} ({len(filas)} socios)")
+    print(f"CSV actualizado: {RUTA_CSV} ({len(filas)} socios)")
+
+
+def escribir_csv(ids: list[int]) -> list[dict]:
+    filas = [generar_identidad(i) for i in ids]
+
+    # DNIs y correos únicos incluso si el cálculo determinista coincidiera.
+    usados_dni: set[str] = set()
+    usados_email: set[str] = set()
+    for fila in filas:
+        fila["dni"] = _dni_unico(int(fila["id_socio"]), usados_dni)
+        usados_dni.add(fila["dni"])
+        base, _, dominio = fila["email"].partition("@")
+        correo, n = fila["email"], 2
+        while correo in usados_email:
+            correo = f"{base}{n}@{dominio}"
+            n += 1
+        fila["email"] = correo
+        usados_email.add(correo)
+
+    _guardar_csv(filas)
     return filas
+
+
+def actualizar_dnis_existentes(filas: list[dict]) -> int:
+    ids_objetivo = [int(fila["id_socio"]) for fila in filas]
+    if len(ids_objetivo) != len(set(ids_objetivo)):
+        raise ValueError("El CSV contiene id_socio duplicados; no se actualizaron DNI.")
+    ids_set = set(ids_objetivo)
+
+    with db.get_connection() as conn:
+        actuales = db.fetch_all(conn, "SELECT id_socio, dni FROM socios FOR UPDATE")
+        por_id = {int(fila["id_socio"]): fila for fila in actuales}
+        faltantes = ids_set - por_id.keys()
+        if faltantes:
+            raise ValueError(
+                f"El CSV contiene {len(faltantes)} socios que no existen en la base de datos."
+            )
+
+        reservados = {
+            str(fila["dni"])
+            for fila in actuales
+            if fila["dni"] and int(fila["id_socio"]) not in ids_set
+        }
+        usados = set(reservados)
+        dnis_nuevos: dict[int, str] = {}
+        for id_socio in sorted(ids_objetivo):
+            dni = _dni_unico(id_socio, usados)
+            dnis_nuevos[id_socio] = dni
+            usados.add(dni)
+
+        duenos_actuales = {
+            str(fila["dni"]): int(fila["id_socio"])
+            for fila in actuales
+            if fila["dni"]
+        }
+        for id_socio, dni in dnis_nuevos.items():
+            id_actual = duenos_actuales.get(dni)
+            if id_actual is not None and id_actual != id_socio:
+                raise ValueError(
+                    "Un DNI nuevo coincide con el DNI actual de otro socio; "
+                    "no se modificó la base de datos."
+                )
+
+        for id_socio, dni in dnis_nuevos.items():
+            actualizadas = db.execute(
+                conn, "UPDATE socios SET dni = %s WHERE id_socio = %s",
+                (dni, id_socio),
+            )
+            if actualizadas != 1:
+                raise RuntimeError(
+                    "No se pudo actualizar exactamente un socio; "
+                    "la transacción completa se revertirá."
+                )
+
+    for fila in filas:
+        fila["dni"] = dnis_nuevos[int(fila["id_socio"])]
+    return len(dnis_nuevos)
 
 
 def leer_csv() -> list[dict]:
@@ -248,8 +321,26 @@ def importar(filas: list[dict], reset_staff: bool = False) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Identidad de socios y usuarios de FitHub")
     parser.add_argument("--solo-csv", action="store_true", help="Solo genera el CSV")
+    parser.add_argument(
+        "--actualizar-dni",
+        action="store_true",
+        help="Asigna DNI sintéticos iniciados en 7 a los socios del CSV y actualiza Supabase",
+    )
     parser.add_argument("--reset", action="store_true", help="Restablece contraseñas de staff")
     args = parser.parse_args()
+
+    if args.actualizar_dni:
+        if args.solo_csv:
+            parser.error("--actualizar-dni no se puede combinar con --solo-csv.")
+        if not RUTA_CSV.exists():
+            raise FileNotFoundError(
+                f"No se encontró {RUTA_CSV}; genera primero el CSV de identidades."
+            )
+        filas = leer_csv()
+        actualizados = actualizar_dnis_existentes(filas)
+        _guardar_csv(filas)
+        print(f"DNIs actualizados en Supabase: {actualizados}")
+        return
 
     if RUTA_CSV.exists():
         filas = leer_csv()
