@@ -76,8 +76,36 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(cuerpo),
     }),
+  patch: <T = any>(path: string, cuerpo: unknown) =>
+    request<T>(path, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(cuerpo),
+    }),
+  delete: <T = any>(path: string) => request<T>(path, { method: "DELETE" }),
   postForm: <T = any>(path: string, formData: FormData) =>
     request<T>(path, { method: "POST", body: formData }),
+  /** Descarga binaria con el token de sesión (xlsx, etc.). */
+  download: async (path: string, nombre: string) => {
+    const token = getSession().token;
+    const respuesta = await fetch(apiUrl(path), {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!respuesta.ok) {
+      let detalle: unknown = respuesta.statusText;
+      try { detalle = await respuesta.json(); } catch { /* texto plano */ }
+      throw new ApiError(respuesta.status, detalle);
+    }
+    const blob = await respuesta.blob();
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = nombre;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    URL.revokeObjectURL(url);
+  },
 };
 
 /** Nombres de endpoints exactamente como están expuestos en backend/main.py. */
@@ -89,16 +117,35 @@ export const ep = {
   socios: (q = "") => "/socios" + q,
   socio: (id: number) => `/socios/${id}`,
   crearSocio: "/socios",
+  actualizarSocio: (id: number) => `/socios/${id}`,
+  eliminarSocio: (id: number) => `/socios/${id}`,
+  progreso: (id: number, periodo = "mes") => `/socios/${id}/progreso?periodo=${periodo}`,
+  observaciones: (id: number) => `/socios/${id}/observaciones`,
+  crearObservacion: (id: number) => `/socios/${id}/observaciones`,
+  exportarHistorial: (id: number) => `/socios/${id}/export.xlsx`,
   cargarCsv: "/socios/cargar-csv",
   riesgo: (q = "") => "/riesgo" + q,
   ultimoPago: (limit = 100) => `/vistas/ultimo-pago?limit=${limit}`,
   vencimientos: (q = "") => "/vistas/vencimientos" + (q ? "?" + q : ""),
   integracion: (limit = 500) => `/vistas/integracion?limit=${limit}`,
   kpis: "/kpis",
+  reportes: "/reportes",
   predecir: "/ml/predecir",
   predecirLote: "/ml/predecir/lote",
   inferirRiesgo: (id: number) => `/ml/riesgo/${id}`,
   inferirTodos: "/ml/riesgo/todos",
+  asistencias: (q = "") => "/asistencias" + q,
+  resumenAsistencias: (periodo = "semana", id?: number | null) =>
+    `/asistencias/resumen?periodo=${periodo}${id ? `&id_socio=${id}` : ""}`,
+  matrizAsistencias: (periodo = "semana", id?: number | null) =>
+    `/asistencias/matriz?periodo=${periodo}${id ? `&id_socio=${id}` : ""}`,
+  matrizExport: (periodo = "semana", id?: number | null) =>
+    `/asistencias/matriz.xlsx?periodo=${periodo}${id ? `&id_socio=${id}` : ""}`,
+  crearAsistencia: "/asistencias",
+  avisos: (id?: number | null) => `/avisos${id ? `?id_socio=${id}` : ""}`,
+  rutina: (id: number, fecha?: string) =>
+    `/rutinas/${id}${fecha ? `?fecha=${fecha}` : ""}`,
+  checkRutina: (id: number) => `/rutinas/${id}/check`,
   pagos: (q = "") => "/pagos" + q,
   pago: (id: number) => `/pagos/${id}`,
   crearPago: "/pagos",
@@ -111,7 +158,7 @@ export const ep = {
 
 const API_PREFIXES = [
   "/health", "/auth", "/admin", "/socios", "/riesgo", "/vistas",
-  "/kpis", "/ml", "/pagos", "/fitchain",
+  "/kpis", "/reportes", "/ml", "/pagos", "/fitchain", "/asistencias", "/rutinas",
 ];
 
 export function esApiUrl(url: string): boolean {

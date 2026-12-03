@@ -1,8 +1,9 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { api, ep } from "../../lib/api";
 import {
-  estadoPagoLabel, estadoPagoTone, estadoPorDias, fmtDate, iniciales, money,
-  nombreSocio, num, planLabel, rutinaLabel, tonoRiesgo,
+  estadoPagoDe, estadoPagoLabel, estadoPagoTone, estadoPorDias, fmtDate,
+  iniciales, money, nombreSocio, num, PERIODOS, planLabel,
+  PRECIOS_PLAN, rutinaLabel, tonoRiesgo,
 } from "../../lib/format";
 import { useApi } from "../../lib/useApi";
 import type { ViewProps } from "../../types";
@@ -16,29 +17,34 @@ import {
 
 export function AdminHome({ go, notify, health }: ViewProps) {
   const kpis = useApi<any>(ep.kpis);
-  const socios = useApi<any[]>(ep.socios("?limit=500"));
-  const riesgo = useApi<any[]>(ep.riesgo("?limit=500"));
+  const riesgo = useApi<any[]>(ep.riesgo("?limit=2000"));
   const vencimientos = useApi<any[]>(ep.vencimientos("limit=500"));
+  const [periodo, setPeriodo] = useState("semana");
+  const visitas = useApi<any>(ep.resumenAsistencias(periodo), periodo);
 
-  const lista = socios.data || [];
   const niveles = usoNiveles(riesgo.data || []);
-  const porVencer = (vencimientos.data || []).filter((v) => num(v.dias_restantes) >= 0 && num(v.dias_restantes) <= 7).length;
-  const vencidas = (vencimientos.data || []).filter((v) => num(v.dias_restantes) < 0).length;
-
-  const barras = useMemo(() => {
-    const buckets = Array(8).fill(0);
-    lista.forEach((s) => {
-      const v = Math.min(7, Math.max(0, Math.round(num(s.visitas_semana))));
-      buckets[v] += 1;
-    });
-    return buckets;
-  }, [lista]);
+  const evaluados = niveles.Alto + niveles.Medio + niveles.Bajo;
+  const porVencer = num(kpis.data?.por_vencer);
+  const vencidas = num(kpis.data?.membresias_vencidas);
+  const serie = visitas.data;
 
   const stats = [
-    { label: "Socios registrados", value: kpis.data?.total ?? lista.length, note: "Desde Supabase", icon: "users", tone: "blue" },
-    { label: "Con pago y hash", value: kpis.data?.tiene_hash_fitchain ?? 0, note: "Trazabilidad FitChain", icon: "shield", tone: "green" },
-    { label: "Próximas a vencer", value: porVencer, note: "En los próximos 7 días", icon: "calendar", tone: "amber" },
-    { label: "Riesgo alto (RF)", value: niveles.Alto, note: "Requieren contacto", icon: "spark", tone: "red" },
+    {
+      label: "Socios registrados", value: kpis.data?.socios_total ?? 0,
+      note: `${kpis.data?.usuarios_total ?? 0} cuentas de acceso`, icon: "users", tone: "blue",
+    },
+    {
+      label: "Pagos con hash", value: kpis.data?.hash_fitchain ?? 0,
+      note: `${kpis.data?.pagos_total ?? 0} pagos · ${health?.fitchain?.bloques ?? 0} bloques`, icon: "shield", tone: "green",
+    },
+    {
+      label: "Ingresos del mes", value: money(kpis.data?.ingresos_mes ?? 0),
+      note: `${kpis.data?.pagos_mes ?? 0} pagos registrados`, icon: "card", tone: "amber",
+    },
+    {
+      label: "Riesgo alto (RF)", value: niveles.Alto,
+      note: `${niveles.Medio} en riesgo medio`, icon: "spark", tone: "red",
+    },
   ] as const;
 
   const alertas = [
@@ -57,8 +63,8 @@ export function AdminHome({ go, notify, health }: ViewProps) {
         subtitle={`Estado de GET FITNESS GYM · ${new Intl.DateTimeFormat("es-PE", { dateStyle: "long" }).format(new Date())}`}
         action={<Button icon="plus" onClick={() => go("socios")}>Registrar socio</Button>}
       />
-      <CacheNote visible={socios.fromCache || kpis.fromCache} />
-      {(socios.error || kpis.error) && <ErrorBox mensaje={socios.error || kpis.error || ""} onRetry={() => { socios.reload(); kpis.reload(); }} />}
+      <CacheNote visible={kpis.fromCache || riesgo.fromCache} />
+      {(kpis.error || riesgo.error) && <ErrorBox mensaje={kpis.error || riesgo.error || ""} onRetry={() => { kpis.reload(); riesgo.reload(); }} />}
       <div className="stat-grid">
         {stats.map((s) => (
           <Card className="stat-card" key={s.label}>
@@ -67,20 +73,46 @@ export function AdminHome({ go, notify, health }: ViewProps) {
           </Card>
         ))}
       </div>
+
+      <div className="mini-stat-grid">
+        <MiniStat label="Asistencias de hoy" value={kpis.data?.asistencias_hoy ?? 0} note={`${kpis.data?.asistencias_total ?? 0} visitas históricas`} tone="green" />
+        <MiniStat label="Pagos pendientes" value={kpis.data?.pagos_pendientes ?? 0} note={`Saldo ${money(kpis.data?.saldo_pendiente ?? 0)}`} tone="amber" />
+        <MiniStat label="Membresías vencidas" value={vencidas} note={`${porVencer} vencen en 7 días`} tone="red" />
+      </div>
+
       <div className="dashboard-grid">
         <Card className="chart-card">
-          <div className="card-head"><div><h3>Visitas por semana</h3><p>Distribución real de visitas_semana</p></div><Badge tone="green">{lista.length} socios</Badge></div>
-          {socios.loading ? <Loading /> : <BarChart values={barras} labels={barras.map((_, i) => `${i}`)} />}
+          <div className="card-head">
+            <div><h3>Asistencia al gimnasio</h3><p>Ingresos reales registrados por recepción y QR</p></div>
+            <div className="progress-tabs" style={{ margin: 0 }}>
+              {PERIODOS.map((p) => (
+                <button key={p.id} className={periodo === p.id ? "active" : ""} onClick={() => setPeriodo(p.id)}>{p.label}</button>
+              ))}
+            </div>
+          </div>
+          {visitas.loading ? <Loading /> : visitas.error ? <ErrorBox mensaje={visitas.error} onRetry={visitas.reload} /> : (
+            <>
+              <BarChart values={serie?.valores || []} labels={serie?.etiquetas || []} unidad=" visitas" />
+              <div className="detail-list" style={{ marginTop: 12 }}>
+                <div><span>Total del periodo</span><strong>{serie?.total ?? 0} visitas</strong></div>
+                <div><span>Promedio</span><strong>{serie?.promedio ?? 0} por día/mes</strong></div>
+              </div>
+            </>
+          )}
         </Card>
         <Card className="activity-card">
-          <div className="card-head"><div><h3>Riesgo de abandono</h3><p>Random Forest · umbrales 70% / 40%</p></div></div>
-          <Donut segments={[
-            { label: "Alto", value: niveles.Alto, tone: "red" },
-            { label: "Medio", value: niveles.Medio, tone: "amber" },
-            { label: "Bajo", value: niveles.Bajo, tone: "green" },
-          ]} />
+          <div className="card-head"><div><h3>Riesgo de abandono</h3><p>Random Forest · umbrales 70% / 40%</p></div><Badge tone="violet">{evaluados} evaluados</Badge></div>
+          {riesgo.loading ? <Loading /> : (
+            <Donut segments={[
+              { label: "Alto", value: niveles.Alto, tone: "red" },
+              { label: "Medio", value: niveles.Medio, tone: "amber" },
+              { label: "Bajo", value: niveles.Bajo, tone: "green" },
+            ]} />
+          )}
+          <p className="privacy" style={{ textAlign: "left", marginTop: 8 }}>Pasa el cursor sobre cada segmento para ver su porcentaje exacto.</p>
         </Card>
       </div>
+
       <div className="dashboard-grid lower">
         <Card>
           <div className="card-head"><div><h3>Alertas prioritarias</h3><p>Vencimientos y predicción de abandono</p></div><button className="text-link" onClick={() => go("inteligente")}>Ver todas</button></div>
@@ -111,40 +143,37 @@ function usoNiveles(riesgos: any[]) {
   }, { Alto: 0, Medio: 0, Bajo: 0 });
 }
 
-const CAMPOS: { key: string; label: string; min?: number; max?: number; step?: string; type?: string }[] = [
-  { key: "edad", label: "Edad", min: 16, max: 100 },
-  { key: "meses_antiguedad", label: "Meses de antigüedad", min: 1, max: 120 },
-  { key: "visitas_semana", label: "Visitas por semana", min: 0, max: 7, step: "0.1" },
-  { key: "dias_desde_ultima_visita", label: "Días desde última visita", min: 0, max: 365 },
-  { key: "variacion_asistencia", label: "Variación de asistencia (%)", min: -100, max: 100, step: "0.1" },
-  { key: "plan_meses", label: "Plan (1/3/6 meses)", min: 1, max: 6 },
-  { key: "contactos_seguimiento", label: "Contactos de seguimiento", min: 0, max: 50 },
-  { key: "progreso_meta", label: "Progreso de meta (%)", min: 0, max: 100, step: "0.1" },
-  { key: "satisfaccion", label: "Satisfacción (1-5)", min: 1, max: 5 },
-  { key: "objetivo", label: "Objetivo (0-2)", min: 0, max: 2 },
-  { key: "nivel", label: "Nivel (1-3)", min: 1, max: 3 },
-  { key: "tipo_rutina", label: "Tipo de rutina (0-3)", min: 0, max: 3 },
-];
+function diasHasta(fecha: unknown): number | null {
+  if (!fecha) return null;
+  const destino = new Date(`${String(fecha).slice(0, 10)}T00:00:00`);
+  if (Number.isNaN(destino.getTime())) return null;
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  return Math.round((destino.getTime() - hoy.getTime()) / 86400000);
+}
 
-const VALORES_INICIALES: Record<string, string> = {
-  edad: "28", meses_antiguedad: "12", visitas_semana: "3", dias_desde_ultima_visita: "2",
-  variacion_asistencia: "0", plan_meses: "3", contactos_seguimiento: "2", progreso_meta: "60",
-  satisfaccion: "4", objetivo: "0", nivel: "2", tipo_rutina: "1",
+const PERFIL_INICIAL = {
+  plan_meses: "3",
+  objetivo: "0",
+  nivel: "1",
+  tipo_rutina: "3",
 };
 
 const IDENTIDAD_INICIAL: Record<string, string> = {
   nombre: "", dni: "", telefono: "", email: "",
 };
 
-export function Socios({ notify, online }: ViewProps) {
-  const socios = useApi<any[]>(ep.socios("?limit=500"));
+export function Socios({ notify, online, role }: ViewProps) {
+  const socios = useApi<any[]>(ep.socios("?limit=2000"));
+  const kpis = useApi<any>(ep.kpis);
   const [query, setQuery] = useState("");
   const [filtro, setFiltro] = useState("Todos");
   const [nuevo, setNuevo] = useState(false);
   const [detalleId, setDetalleId] = useState<number | null>(null);
-  const [formulario, setFormulario] = useState<Record<string, string>>(VALORES_INICIALES);
+  const [perfil, setPerfil] = useState<Record<string, string>>(PERFIL_INICIAL);
   const [identidad, setIdentidad] = useState<Record<string, string>>(IDENTIDAD_INICIAL);
   const [creando, setCreando] = useState(false);
+  const [eliminando, setEliminando] = useState(false);
   const [prediccion, setPrediccion] = useState<any>(null);
   const [credenciales, setCredenciales] = useState<any>(null);
 
@@ -153,9 +182,7 @@ export function Socios({ notify, online }: ViewProps) {
   const filtrados = (socios.data || []).filter((s) => {
     const texto = `${s.id_socio} ${s.nombre || ""} ${s.dni || ""} ${s.nivel_riesgo || ""} ${s.rutina_recomendada || ""}`.toLowerCase();
     const pasaTexto = texto.includes(query.trim().toLowerCase());
-    const pasaFiltro = filtro === "Todos" || (filtro === "Alto" && s.nivel_riesgo === "Alto") ||
-      (filtro === "Medio" && s.nivel_riesgo === "Medio") || (filtro === "Bajo" && s.nivel_riesgo === "Bajo") ||
-      (filtro === "Sin riesgo" && !s.nivel_riesgo);
+    const pasaFiltro = filtro === "Todos" || s.nivel_riesgo === filtro;
     return pasaTexto && pasaFiltro;
   });
 
@@ -168,13 +195,22 @@ export function Socios({ notify, online }: ViewProps) {
     }
     setCreando(true);
     try {
-      const cuerpo: Record<string, string | number> = { ...identidad };
-      CAMPOS.forEach((c) => { cuerpo[c.key] = Number(formulario[c.key]); });
+      const cuerpo: Record<string, string | number> = {
+        nombre: identidad.nombre.trim(),
+        dni: identidad.dni.trim(),
+        plan_meses: Number(perfil.plan_meses),
+        objetivo: Number(perfil.objetivo),
+        nivel: Number(perfil.nivel),
+        tipo_rutina: Number(perfil.tipo_rutina),
+      };
+      if (identidad.telefono.trim()) cuerpo.telefono = identidad.telefono.trim();
+      if (identidad.email.trim()) cuerpo.email = identidad.email.trim();
       const r = await api.post<any>(ep.crearSocio, cuerpo);
       setPrediccion(r.prediccion);
       setCredenciales(r.credenciales || null);
       notify(`${r.socio?.nombre || "Socio"} registrado con DNI ${r.socio?.dni || identidad.dni}.`);
       socios.reload();
+      kpis.reload();
     } catch (err) {
       notify(err instanceof Error ? err.message : "No se pudo registrar el socio.");
     } finally {
@@ -194,15 +230,60 @@ export function Socios({ notify, online }: ViewProps) {
     }
   };
 
+  const exportar = async (id: number) => {
+    try {
+      const nombre = detalle.data?.dni || id;
+      await api.download(ep.exportarHistorial(id), `historial_${nombre}.xlsx`);
+      notify("Historial .xlsx descargado con pagos, asistencias, rutina y riesgo.");
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "No se pudo descargar el historial.");
+    }
+  };
+
+  const eliminar = async (id: number) => {
+    if (!online) { notify("Sin conexión: no se puede eliminar."); return; }
+    const nombre = nombreSocio(detalle.data);
+    if (!window.confirm(`¿Eliminar definitivamente a ${nombre} (ID ${id})? Se borrarán su ficha, pagos, asistencias y cuenta de acceso.`)) return;
+    setEliminando(true);
+    try {
+      const r = await api.delete<any>(ep.eliminarSocio(id));
+      notify(r?.nota || `${nombre} fue eliminado.`);
+      setDetalleId(null);
+      socios.reload();
+      kpis.reload();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "No se pudo eliminar el socio.");
+    } finally {
+      setEliminando(false);
+    }
+  };
+
+  const abrirNuevo = () => {
+    setPrediccion(null);
+    setCredenciales(null);
+    setIdentidad(IDENTIDAD_INICIAL);
+    setPerfil(PERFIL_INICIAL);
+    setNuevo(true);
+  };
+
+  const estadoPlan = detalle.data ? estadoPorDias(diasHasta(detalle.data.fecha_vencimiento)) : estadoPorDias(null);
+  const estadoCobro = estadoPagoDe(detalle.data);
+  const diasRestantes = diasHasta(detalle.data?.fecha_vencimiento);
+
   return (
     <>
-      <PageTitle title="Gestión de socios" subtitle="Identidad real, membresías y riesgo ML de Random Forest." action={<Button icon="plus" onClick={() => { setPrediccion(null); setCredenciales(null); setIdentidad(IDENTIDAD_INICIAL); setNuevo(true); }}>Registrar socio</Button>} />
+      <PageTitle title="Gestión de socios" subtitle="Identidad real, membresías y riesgo ML de Random Forest." action={<Button icon="plus" onClick={abrirNuevo}>Registrar socio</Button>} />
       <CacheNote visible={socios.fromCache} />
+      <div className="mini-stat-grid">
+        <MiniStat label="Socios" value={kpis.data?.socios_total ?? socios.data?.length ?? 0} note="Registrados en Supabase" tone="blue" />
+        <MiniStat label="Con membresía activa" value={kpis.data?.membresias_activas ?? 0} note={`${kpis.data?.membresias_vencidas ?? 0} vencidas`} tone="green" />
+        <MiniStat label="Con riesgo alto" value={(socios.data || []).filter((s) => s.nivel_riesgo === "Alto").length} note="Requieren contacto" tone="red" />
+      </div>
       <Card className="table-card">
         <div className="table-tools">
           <div className="searchbox"><Icon name="search" size={18} /><input aria-label="Buscar socios" placeholder="Buscar por nombre, DNI, ID, riesgo o rutina…" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
           <div className="filter-pills">
-            {["Todos", "Alto", "Medio", "Bajo", "Sin riesgo"].map((x) => <button key={x} className={filtro === x ? "active" : ""} onClick={() => setFiltro(x)}>{x}</button>)}
+            {["Todos", "Alto", "Medio", "Bajo"].map((x) => <button key={x} className={filtro === x ? "active" : ""} onClick={() => setFiltro(x)}>{x}</button>)}
           </div>
         </div>
         {socios.loading ? <Loading /> : socios.error ? <ErrorBox mensaje={socios.error} onRetry={socios.reload} /> : (
@@ -228,11 +309,11 @@ export function Socios({ notify, online }: ViewProps) {
             {!filtrados.length && <Empty title="Sin resultados" text="Prueba con otro nombre, DNI, riesgo o rutina." />}
           </div>
         )}
-        <div className="table-foot"><span>Mostrando {filtrados.length} de {(socios.data || []).length} socios</span><span>GET /socios</span></div>
+        <div className="table-foot"><span>Mostrando {filtrados.length} de {kpis.data?.socios_total ?? socios.data?.length ?? 0} socios</span><span>GET /socios</span></div>
       </Card>
 
       {nuevo && (
-        <Modal title="Registrar nuevo socio" subtitle="Nombre y DNI reales; los demás campos alimentan los modelos RF y KNN." onClose={() => setNuevo(false)} wide>
+        <Modal title="Registrar nuevo socio" subtitle="Identidad real y plan; el resto de variables las ajusta el entrenador." onClose={() => setNuevo(false)} wide>
           {prediccion ? (
             <div>
               <div className="confirm-box"><Icon name="spark" /><div><strong>Evaluación completada</strong><span>Guardada con RF + KNN en riesgo_socio.</span></div></div>
@@ -267,11 +348,33 @@ export function Socios({ notify, online }: ViewProps) {
                 </Field>
               </div>
               <div className="form-grid">
-                {CAMPOS.map((c) => (
-                  <Field key={c.key} label={c.label}>
-                    <input type="number" step={c.step || "1"} min={c.min} max={c.max} value={formulario[c.key]} onChange={(e) => setFormulario({ ...formulario, [c.key]: e.target.value })} required />
-                  </Field>
-                ))}
+                <Field label="Plan" hint={`Precio: ${money(PRECIOS_PLAN[Number(perfil.plan_meses)])}`}>
+                  <select value={perfil.plan_meses} onChange={(e) => setPerfil({ ...perfil, plan_meses: e.target.value })}>
+                    {[1, 3, 6].map((m) => <option key={m} value={m}>{planLabel(m)} · {money(PRECIOS_PLAN[m])}</option>)}
+                  </select>
+                </Field>
+                <Field label="Objetivo">
+                  <select value={perfil.objetivo} onChange={(e) => setPerfil({ ...perfil, objetivo: e.target.value })}>
+                    <option value="0">Bajar de peso</option>
+                    <option value="1">Ganar masa muscular</option>
+                    <option value="2">Mejorar resistencia</option>
+                  </select>
+                </Field>
+                <Field label="Nivel">
+                  <select value={perfil.nivel} onChange={(e) => setPerfil({ ...perfil, nivel: e.target.value })}>
+                    <option value="1">Principiante</option>
+                    <option value="2">Intermedio</option>
+                    <option value="3">Avanzado</option>
+                  </select>
+                </Field>
+                <Field label="Rutina" hint="El entrenador podrá cambiarla con la sugerencia KNN.">
+                  <select value={perfil.tipo_rutina} onChange={(e) => setPerfil({ ...perfil, tipo_rutina: e.target.value })}>
+                    <option value="3">Mixta guiada</option>
+                    <option value="0">Cardio + fuerza ligera</option>
+                    <option value="1">Hipertrofia (pesas)</option>
+                    <option value="2">Resistencia y funcional</option>
+                  </select>
+                </Field>
               </div>
               <div className="modal-actions">
                 <Button variant="secondary" onClick={() => setNuevo(false)}>Cancelar</Button>
@@ -283,26 +386,37 @@ export function Socios({ notify, online }: ViewProps) {
       )}
 
       {detalleId && (
-        <Modal title={nombreSocio(detalle.data) || `Socio #${detalleId}`} subtitle="Ficha construida con GET /socios/{id}" onClose={() => setDetalleId(null)} wide>
+        <Modal title={nombreSocio(detalle.data) || `Socio #${detalleId}`} subtitle={`Ficha completa · socio ${detalleId}`} onClose={() => setDetalleId(null)} wide>
           {detalle.loading ? <Loading /> : detalle.error ? <ErrorBox mensaje={detalle.error} onRetry={detalle.reload} /> : (
             <>
               <div className="profile-summary">
                 <span className="avatar large">{iniciales(nombreSocio(detalle.data))}</span>
-                <div><Badge tone={tonoRiesgo(detalle.data?.nivel_riesgo)}>{detalle.data?.nivel_riesgo || "Sin evaluar"}</Badge><h3>{nombreSocio(detalle.data)}</h3><p>ID {detalleId} · DNI {detalle.data?.dni || "—"} · {planLabel(detalle.data?.plan_meses)} · {detalle.data?.edad ?? "—"} años</p></div>
+                <div><Badge tone={tonoRiesgo(detalle.data?.nivel_riesgo)}>{detalle.data?.nivel_riesgo || "Sin evaluar"}</Badge><h3>{nombreSocio(detalle.data)}</h3><p>ID {detalleId} · DNI {detalle.data?.dni || "—"} · {detalle.data?.edad ?? "—"} años · {detalle.data?.telefono || "sin teléfono"}</p></div>
               </div>
               <div className="detail-grid">
-                <Info label="Prob. de abandono" value={detalle.data?.prob_abandono != null ? `${(num(detalle.data.prob_abandono) * 100).toFixed(1)}%` : "—"} />
-                <Info label="Acción sugerida" value={detalle.data?.accion_seguimiento || "—"} />
+                <Info label="Plan actual" value={planLabel(detalle.data?.plan_pago || detalle.data?.plan_meses)} />
+                <Info label="Estado de membresía" value={<Badge tone={estadoPlan.tone}>{estadoPlan.label}</Badge>} />
+                <Info label="Estado de cobro" value={<Badge tone={estadoPagoTone(estadoCobro)}>{estadoPagoLabel(estadoCobro)}</Badge>} />
+                <Info label="Vencimiento" value={fmtDate(detalle.data?.fecha_vencimiento)} />
+                <Info label="Días restantes" value={diasRestantes ?? "—"} />
+                <Info label="Saldo" value={money(detalle.data?.saldo ?? 0)} />
+                <Info label="Correo" value={detalle.data?.email || "—"} />
+                <Info label="Objetivo" value={detalle.data?.objetivo != null ? ["Bajar de peso", "Ganar masa muscular", "Mejorar resistencia"][num(detalle.data.objetivo)] : "—"} />
                 <Info label="Rutina actual" value={rutinaLabel(detalle.data?.tipo_rutina)} />
                 <Info label="Rutina recomendada (KNN)" value={rutinaLabel(detalle.data?.rutina_recomendada)} />
-                <Info label="Último pago" value={detalle.data?.monto ? `${money(detalle.data.monto)} · ${fmtDate(detalle.data.fecha_pago)}` : "—"} />
-                <Info label="Vencimiento" value={fmtDate(detalle.data?.fecha_vencimiento)} />
-                <Info label="Hash FitChain" value={detalle.data?.hash_transaccion ? `${String(detalle.data.hash_transaccion).slice(0, 14)}…` : "—"} />
-                <Info label="Bloque" value={detalle.data?.bloque_indice ?? "—"} />
+                <Info label="Prob. de abandono" value={detalle.data?.prob_abandono != null ? `${(num(detalle.data.prob_abandono) * 100).toFixed(1)}%` : "—"} />
+                <Info label="Último pago" value={detalle.data?.fecha_pago ? `${money(detalle.data.monto)} · ${fmtDate(detalle.data.fecha_pago)}` : "—"} />
               </div>
-              <div className="modal-actions">
-                <Button variant="secondary" onClick={() => notify("Datos obtenidos de la API en tiempo real.")}>Ver historial</Button>
+              <div className="hash-box">
+                <small>COMPROBANTE FITCHAIN · BLOQUE {detalle.data?.bloque_indice ?? "—"}</small>
+                <code>{detalle.data?.hash_transaccion || "Sin hash registrado"}</code>
+              </div>
+              <div className="modal-actions" style={{ flexWrap: "wrap" }}>
+                <Button variant="secondary" icon="download" onClick={() => exportar(Number(detalleId))}>Descargar historial .xlsx</Button>
                 <Button icon="spark" onClick={() => recalcular(Number(detalleId))} disabled={!online}>Recalcular riesgo</Button>
+                {role === "admin" && (
+                  <Button variant="danger" icon="trash" loading={eliminando} onClick={() => eliminar(Number(detalleId))} disabled={!online}>Eliminar socio</Button>
+                )}
               </div>
             </>
           )}
@@ -313,29 +427,29 @@ export function Socios({ notify, online }: ViewProps) {
 }
 
 export function Membresias({ notify, online }: ViewProps) {
-  const pagos = useApi<any[]>(ep.pagos("?limit=500"));
-  const ultimos = useApi<any[]>(ep.ultimoPago(500));
-  const vencimientos = useApi<any[]>(ep.vencimientos("limit=500"));
+  const [query, setQuery] = useState("");
+  const [busqueda, setBusqueda] = useState("");
+  const [filtro, setFiltro] = useState("Todos");
   const [modal, setModal] = useState(false);
   const [verificacion, setVerificacion] = useState<any>(null);
-  const [query, setQuery] = useState("");
-  const [filtro, setFiltro] = useState("Todos");
 
-  const hoy = new Date().toISOString().slice(0, 7);
+  useEffect(() => {
+    const t = window.setTimeout(() => setBusqueda(query.trim()), 350);
+    return () => window.clearTimeout(t);
+  }, [query]);
+
+  const estado = filtro === "Todos" ? "" : filtro.toLowerCase();
+  const consulta = [
+    "?limit=500",
+    estado ? `&estado_pago=${estado}` : "",
+    busqueda ? `&q=${encodeURIComponent(busqueda)}` : "",
+  ].join("");
+  const pagos = useApi<any[]>(ep.pagos(consulta), consulta);
+  const kpis = useApi<any>(ep.kpis);
+  const [recarga, setRecarga] = useState(0);
+
   const lista = pagos.data || [];
-  const delMes = lista.filter((p) => String(p.fecha_pago || "").startsWith(hoy));
-  const ingresos = delMes.reduce((s, p) => s + num(p.monto), 0);
-  const vencidas = (vencimientos.data || []).filter((v) => num(v.dias_restantes) < 0).length;
-  const pendientes = lista.filter((p) => (p.estado_efectivo || p.estado_pago) === "pendiente");
-  const saldoPendiente = pendientes.reduce((s, p) => s + num(p.saldo), 0);
-
-  const filtrados = lista.filter((p) => {
-    const texto = `${p.id_socio} ${p.nombre || ""} ${p.dni || ""} ${p.metodo || ""}`.toLowerCase();
-    if (!texto.includes(query.trim().toLowerCase())) return false;
-    const estado = String(p.estado_efectivo || p.estado_pago || "").toLowerCase();
-    if (filtro === "Todos") return true;
-    return estado === filtro.toLowerCase();
-  });
+  const recargar = () => { pagos.reload(); kpis.reload(); setRecarga((n) => n + 1); };
 
   const verificar = async (hash: string) => {
     try {
@@ -348,15 +462,15 @@ export function Membresias({ notify, online }: ViewProps) {
   return (
     <>
       <PageTitle title="Membresías y pagos" subtitle="Cobros reales con comprobante FitChain (SHA-256 + PoW d=3)." action={<Button icon="plus" onClick={() => setModal(true)}>Registrar pago</Button>} />
-      <CacheNote visible={pagos.fromCache || ultimos.fromCache} />
+      <CacheNote visible={pagos.fromCache || kpis.fromCache} />
       <div className="mini-stat-grid">
-        <MiniStat label="Ingresos del mes" value={money(ingresos)} note={`${delMes.length} pagos registrados`} tone="green" />
-        <MiniStat label="Saldo pendiente" value={money(saldoPendiente)} note={`${pendientes.length} membresías por completar`} tone="amber" />
-        <MiniStat label="Membresías vencidas" value={vencidas} note="Requieren renovación" tone="red" />
+        <MiniStat label="Ingresos del mes" value={money(kpis.data?.ingresos_mes ?? 0)} note={`${kpis.data?.pagos_mes ?? 0} pagos registrados`} tone="green" />
+        <MiniStat label="Saldo pendiente" value={money(kpis.data?.saldo_pendiente ?? 0)} note={`${kpis.data?.pagos_pendientes ?? 0} membresías por completar`} tone="amber" />
+        <MiniStat label="Membresías vencidas" value={kpis.data?.membresias_vencidas ?? 0} note={`${kpis.data?.por_vencer ?? 0} vencen esta semana`} tone="red" />
       </div>
       <Card className="table-card">
         <div className="table-tools">
-          <div className="searchbox"><Icon name="search" size={18} /><input aria-label="Buscar pagos" placeholder="Buscar por socio, DNI o método…" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+          <div className="searchbox"><Icon name="search" size={18} /><input aria-label="Buscar pagos" placeholder="Buscar por nombre, DNI o ID…" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
           <div className="filter-pills">
             {["Todos", "Pagado", "Pendiente", "Anulado"].map((x) => (
               <button key={x} className={filtro === x ? "active" : ""} onClick={() => setFiltro(x)}>{x}</button>
@@ -368,21 +482,21 @@ export function Membresias({ notify, online }: ViewProps) {
             <table>
               <thead><tr><th>ID</th><th>DNI</th><th>Socio</th><th>Fecha de pago</th><th>Vencimiento</th><th>Método</th><th>Plan</th><th>Monto</th><th>Estado</th><th>FitChain</th><th></th></tr></thead>
               <tbody>
-                {filtrados.slice(0, 80).map((p) => {
-                  const estado = p.estado_efectivo || p.estado_pago;
+                {lista.map((p) => {
+                  const est = estadoPagoDe(p);
                   return (
                     <tr key={p.id_pago}>
                       <td><strong>{p.id_socio}</strong><small>Pago {p.id_pago}</small></td>
                       <td>{p.dni || "—"}</td>
                       <td><div className="person"><span className="avatar">{iniciales(nombreSocio(p))}</span><span><strong>{nombreSocio(p)}</strong><small>{p.tipo === "abono" ? `Abono del pago ${p.id_pago_padre}` : `Plan ${planLabel(p.plan_meses)}`}</small></span></div></td>
                       <td>{fmtDate(p.fecha_pago)}</td>
-                      <td><strong className="normal">{fmtDate(p.fecha_vencimiento || p.fecha_limite)}</strong><small>{estadoPorDias((ultimos.data || []).find((u) => u.id_socio === p.id_socio)?.dias_restantes).label}</small></td>
+                      <td><strong className="normal">{fmtDate(p.fecha_vencimiento || p.fecha_limite)}</strong></td>
                       <td>{p.metodo}</td>
                       <td>{planLabel(p.plan_meses)}</td>
                       <td><strong className="normal">{money(p.monto)}</strong>{num(p.saldo) > 0 && <small>Saldo {money(p.saldo)}</small>}</td>
                       <td>
-                        <Badge tone={estadoPagoTone(estado)}>{estadoPagoLabel(estado)}</Badge>
-                        {estado === "pendiente" && p.fecha_limite_pago && <small>Límite {fmtDate(p.fecha_limite_pago)}</small>}
+                        <Badge tone={estadoPagoTone(est)}>{estadoPagoLabel(est)}</Badge>
+                        {est === "pendiente" && p.fecha_limite_pago && <small>Límite {fmtDate(p.fecha_limite_pago)}</small>}
                       </td>
                       <td><Badge tone={p.hash_transaccion ? "green" : "gray"}>{p.id_pago_blockchain || "Sin sello"}</Badge></td>
                       <td><Button variant="ghost" onClick={() => p.hash_transaccion && verificar(p.hash_transaccion)} disabled={!p.hash_transaccion}>Verificar</Button></td>
@@ -391,14 +505,14 @@ export function Membresias({ notify, online }: ViewProps) {
                 })}
               </tbody>
             </table>
-            {!filtrados.length && <Empty title="Sin pagos registrados" text="Registra el primer pago con sellado FitChain." />}
+            {!lista.length && <Empty title="Sin pagos para este filtro" text="Prueba con otro estado o término de búsqueda." />}
           </div>
         )}
-        <div className="table-foot"><span>Mostrando {Math.min(filtrados.length, 80)} de {lista.length} movimientos</span><span>GET /pagos</span></div>
+        <div className="table-foot"><span>Mostrando {lista.length} de {kpis.data?.pagos_total ?? lista.length} movimientos · actualizado {recarga}</span><span>GET /pagos</span></div>
       </Card>
 
-      {modal && <Modal title="Registrar pago" subtitle="Sellado en FitChain antes de escribir en Supabase." onClose={() => { setModal(false); pagos.reload(); ultimos.reload(); }} wide>
-        <PagoModal onClose={() => { setModal(false); pagos.reload(); ultimos.reload(); }} notify={notify} online={online} onCreado={() => { pagos.reload(); ultimos.reload(); }} />
+      {modal && <Modal title="Registrar pago" subtitle="Sellado en FitChain antes de escribir en Supabase." onClose={() => { setModal(false); recargar(); }} wide>
+        <PagoModal onClose={() => { setModal(false); recargar(); }} notify={notify} online={online} onCreado={recargar} />
       </Modal>}
 
       {verificacion && (
@@ -408,7 +522,22 @@ export function Membresias({ notify, online }: ViewProps) {
             {verificacion.mensaje && <div>{verificacion.mensaje}</div>}
           </div>
           {verificacion.comprobante && (
-            <div className="hash-box"><small>HASH DE LA TRANSACCIÓN</small><code>{verificacion.comprobante.hash_pago}</code></div>
+            <>
+              <div className="detail-list">
+                <div><span>ID blockchain</span><strong>{verificacion.comprobante.id_pago}</strong></div>
+                <div><span>Socio</span><strong>{nombreSocio({ id_socio: verificacion.comprobante.id_socio })}</strong></div>
+                <div><span>Plan</span><strong>{planLabel(verificacion.comprobante.plan_meses)}</strong></div>
+                <div><span>Monto sellado</span><strong>{money(verificacion.comprobante.monto)}</strong></div>
+                <div><span>Método</span><strong>{verificacion.comprobante.metodo}</strong></div>
+                <div><span>Fecha de pago</span><strong>{fmtDate(verificacion.comprobante.fecha_pago)}</strong></div>
+                <div><span>Vencimiento</span><strong>{fmtDate(verificacion.comprobante.fecha_vencimiento)}</strong></div>
+                <div><span>Días de retraso</span><strong>{verificacion.comprobante.dias_retraso ?? 0}</strong></div>
+                <div><span>Estado</span><strong>{verificacion.comprobante.estado}</strong></div>
+                <div><span>Bloque</span><strong>#{verificacion.bloque?.indice ?? "—"} · nonce {verificacion.bloque?.nonce ?? "—"}</strong></div>
+              </div>
+              <div className="hash-box"><small>HASH DEL PAGO (SHA-256)</small><code>{verificacion.comprobante.hash_pago}</code></div>
+              <div className="hash-box"><small>HASH DEL BLOQUE</small><code>{verificacion.bloque?.hash || "—"}</code></div>
+            </>
           )}
           <div className="modal-actions"><Button onClick={() => setVerificacion(null)}>Cerrar</Button></div>
         </Modal>

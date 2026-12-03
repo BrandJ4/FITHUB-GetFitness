@@ -121,3 +121,52 @@ export function cortar(texto: unknown, n = 14): string {
   const s = String(texto ?? "");
   return s.length > n * 2 + 1 ? s.slice(0, n) + "…" + s.slice(-n) : s;
 }
+
+/** Fecha local en formato YYYY-MM-DD (sin el desfase UTC de toISOString). */
+export function hoyISO(base: Date = new Date()): string {
+  const d = new Date(base.getTime() - base.getTimezoneOffset() * 60000);
+  return d.toISOString().slice(0, 10);
+}
+
+export function sumarMeses(iso: string | null | undefined, meses: number): string {
+  const d = new Date(`${iso || hoyISO()}T00:00:00`);
+  const dia = d.getDate();
+  d.setDate(1);
+  d.setMonth(d.getMonth() + meses);
+  const ultimo = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(dia, ultimo));
+  return hoyISO(d);
+}
+
+export function sumarDias(iso: string | null | undefined, dias: number): string {
+  const d = new Date(`${iso || hoyISO()}T00:00:00`);
+  d.setDate(d.getDate() + dias);
+  return hoyISO(d);
+}
+
+/** Estado efectivo de un pago (incluye la anulación automática por plazo). */
+export function estadoPagoDe(pago: Record<string, any> | null | undefined): string {
+  return String(pago?.estado_efectivo || pago?.estado_pago || "").toLowerCase();
+}
+
+export function fechaCortaHora(v: unknown): string {
+  if (!v) return "—";
+  const d = new Date(String(v));
+  if (Number.isNaN(d.getTime())) return String(v);
+  return new Intl.DateTimeFormat("es-PE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(d);
+}
+
+/** Filtros de las matrices de asistencia (socio x día). */
+export const PERIODOS = [
+  { id: "semana", label: "Semana" },
+  { id: "mes", label: "Mes" },
+  { id: "anio", label: "Año" },
+] as const;
+
+/** Filtros de las series de progreso, incluyendo el detalle del día. */
+export const PERIODOS_DETALLE = [
+  { id: "dia", label: "Día" },
+  { id: "semana", label: "Semana" },
+  { id: "mes", label: "Mes" },
+  { id: "anio", label: "Año" },
+] as const;

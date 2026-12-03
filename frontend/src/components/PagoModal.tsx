@@ -1,45 +1,27 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ApiError, api, ep } from "../lib/api";
 import {
-  METODOS, PRECIOS_PLAN, estadoPagoLabel, estadoPagoTone, etiquetaPersona,
-  fmtDate, money, nombreSocio, num, planLabel,
+  hoyISO, METODOS, PRECIOS_PLAN, estadoPagoLabel, estadoPagoTone,
+  etiquetaPersona, fmtDate, money, nombreSocio, num, planLabel, sumarDias,
+  sumarMeses,
 } from "../lib/format";
 import { useApi } from "../lib/useApi";
 import type { ViewProps } from "../types";
 import Icon from "./Icon";
 import { Badge, Button, CopyButton, Field, Loading } from "./ui";
 
-function hoyISO() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-/** Suma meses sin desbordar el último día del mes (31 ene + 1 = 28/29 feb). */
-function sumarMeses(iso: string, meses: number) {
-  const d = new Date(iso + "T00:00:00");
-  const dia = d.getDate();
-  d.setDate(1);
-  d.setMonth(d.getMonth() + meses);
-  const ultimo = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-  d.setDate(Math.min(dia, ultimo));
-  return d.toISOString().slice(0, 10);
-}
-
-function sumarDias(iso: string, dias: number) {
-  const d = new Date(iso + "T00:00:00");
-  d.setDate(d.getDate() + dias);
-  return d.toISOString().slice(0, 10);
-}
-
 /** Registro de pago real: FitChain se sella en el backend ANTES de escribir en Supabase. */
-export default function PagoModal({ onClose, notify, online, onCreado }: {
+export default function PagoModal({ onClose, notify, online, onCreado, socioInicial }: {
   onClose: () => void;
   notify: ViewProps["notify"];
   online: boolean;
   onCreado?: () => void;
+  /** Socio preseleccionado al abrir el cobro desde una ficha. */
+  socioInicial?: number | null;
 }) {
-  const socios = useApi<any[]>(ep.socios("?limit=500"));
+  const socios = useApi<any[]>(ep.socios("?limit=1000"));
   const pendientes = useApi<any[]>(ep.pagos("?estado_pago=pendiente&limit=300"));
-  const [idSocio, setIdSocio] = useState("");
+  const [idSocio, setIdSocio] = useState(() => (socioInicial ? String(socioInicial) : ""));
   const [buscar, setBuscar] = useState("");
   const [plan, setPlan] = useState("3");
   const [metodo, setMetodo] = useState(METODOS[0]);
@@ -59,13 +41,19 @@ export default function PagoModal({ onClose, notify, online, onCreado }: {
   const parcial = modo === "membresia" && saldoCalculado > 0.009;
 
   const sociosFiltrados = useMemo(() => {
-    const q = buscar.trim().toLowerCase();
     const lista = socios.data || [];
-    if (!q) return lista.slice(0, 60);
-    return lista.filter((s) =>
-      `${s.id_socio} ${s.nombre || ""} ${s.dni || ""}`.toLowerCase().includes(q),
-    ).slice(0, 60);
-  }, [socios.data, buscar]);
+    const q = buscar.trim().toLowerCase();
+    const visibles = !q
+      ? lista.slice(0, 60)
+      : lista
+          .filter((s) => `${s.id_socio} ${s.nombre || ""} ${s.dni || ""}`.toLowerCase().includes(q))
+          .slice(0, 60);
+    // El socio ya elegido debe seguir visible aunque no coincida con la búsqueda.
+    const elegido = lista.find((s) => String(s.id_socio) === String(idSocio));
+    return elegido && !visibles.some((s) => s.id_socio === elegido.id_socio)
+      ? [elegido, ...visibles]
+      : visibles;
+  }, [socios.data, buscar, idSocio]);
 
   const pendientesSocio = (pendientes.data || []).filter(
     (p) => String(p.id_socio) === String(idSocio),
@@ -245,7 +233,7 @@ export default function PagoModal({ onClose, notify, online, onCreado }: {
             <input type="number" step="0.01" min="0.01" max={padre ? num(padre.saldo) : undefined} value={monto} onChange={(e) => setMonto(e.target.value)} placeholder={padre ? String(num(padre.saldo)) : ""} required />
           </Field>
           <Field label="Fecha de pago">
-            <input type="date" value={fechaPago} onChange={cambiarFechaPago} required />
+            <input type="date" value={fechaPago} onChange={(e) => cambiarFechaPago(e.target.value)} onBlur={() => { if (!fechaPago) cambiarFechaPago(hoyISO()); }} required />
           </Field>
         </div>
       ) : (
@@ -262,7 +250,7 @@ export default function PagoModal({ onClose, notify, online, onCreado }: {
               <input type="number" step="0.01" min="0.01" max={precio} value={monto} onChange={(e) => setMonto(e.target.value)} placeholder={String(precio)} />
             </Field>
             <Field label="Fecha de pago">
-              <input type="date" value={fechaPago} onChange={cambiarFechaPago} required />
+              <input type="date" value={fechaPago} onChange={(e) => cambiarFechaPago(e.target.value)} onBlur={() => { if (!fechaPago) cambiarFechaPago(hoyISO()); }} required />
             </Field>
             <Field label="Vencimiento del plan" hint="Se calcula automáticamente según el plan.">
               <input type="date" value={fechaVencimiento} onChange={(e) => setFechaVencimiento(e.target.value)} required />

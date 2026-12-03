@@ -202,31 +202,33 @@ def upsert_riesgo(conn, riesgo: pd.DataFrame, ids_validos: set[int] | None = Non
 # --------------------------------------------------------------------------- #
 # Pagos con FitChain
 # --------------------------------------------------------------------------- #
-def upsert_pago(conn, pago: dict, bloque: dict) -> int:
+def upsert_pago(conn, pago: dict, bloque: dict, cobranza: dict | None = None) -> int:
     """
     Inserta/actualiza un pago ya sellado en FitChain.
 
     El id_pago numérico lo genera SERIAL; el enlace con la cadena se mantiene en
     id_pago_blockchain (PAG-000001) y hash_transaccion (= pago['hash_pago']).
 
-    Además del comprobante FitChain, persiste el modelo de cobranza:
-    monto_plan, saldo, estado_pago ('pagado' | 'pendiente' | 'anulado'),
-    fecha_limite_pago, tipo ('membresia' | 'abono') e id_pago_padre.
+    `pago` debe contener SOLO los campos canónicos de FitChain, porque el hash se
+    calcula sobre ese diccionario. Los datos de cobranza (monto_plan, saldo,
+    estado_pago, fecha_limite_pago, tipo e id_pago_padre) viajan aparte en
+    `cobranza` y se guardan únicamente en PostgreSQL.
     """
     plan = int(pago["plan_meses"])
     monto = float(pago["monto"])
     precio = float(cloud.PRECIOS.get(plan, monto))
+    cobranza = cobranza or {}
 
-    monto_plan = pago.get("monto_plan")
+    monto_plan = cobranza.get("monto_plan")
     monto_plan = float(monto_plan) if monto_plan is not None else precio
 
-    saldo = pago.get("saldo")
+    saldo = cobranza.get("saldo")
     saldo = max(0.0, monto_plan - monto) if saldo is None else float(saldo)
     estado_pago = str(
-        pago.get("estado_pago") or ("pendiente" if saldo > 0.009 else "pagado")
+        cobranza.get("estado_pago") or ("pendiente" if saldo > 0.009 else "pagado")
     )
-    tipo = str(pago.get("tipo") or "membresia")
-    fecha_limite_pago = pago.get("fecha_limite_pago")
+    tipo = str(cobranza.get("tipo") or "membresia")
+    fecha_limite_pago = cobranza.get("fecha_limite_pago")
     if estado_pago == "pendiente" and fecha_limite_pago is None:
         dias = int(os.getenv("PAGO_GRACE_DIAS", "7"))
         fecha_limite_pago = pago["fecha_pago"] + timedelta(days=dias)
@@ -281,7 +283,7 @@ def upsert_pago(conn, pago: dict, bloque: dict) -> int:
         estado_pago,
         fecha_limite_pago,
         tipo,
-        pago.get("id_pago_padre"),
+        cobranza.get("id_pago_padre"),
     )
     with conn.cursor() as cur:
         execute_values(cur, sql, [fila], page_size=1)

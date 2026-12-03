@@ -152,6 +152,51 @@ CREATE TABLE IF NOT EXISTS usuarios (
     creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Asistencias reales: una visita por socio y día. Alimenta los gráficos y las
+-- matrices semanales/mensuales de administración, recepción, entrenador y socio.
+CREATE TABLE IF NOT EXISTS asistencias (
+    id_asistencia SERIAL PRIMARY KEY,
+    id_socio INT NOT NULL REFERENCES socios(id_socio) ON DELETE CASCADE,
+    fecha DATE NOT NULL DEFAULT CURRENT_DATE,
+    hora TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    metodo VARCHAR(20) NOT NULL DEFAULT 'manual',
+    registrado_por VARCHAR(160)
+);
+
+-- Series históricas de progreso: una foto de las variables de seguimiento por
+-- fecha. Permite filtrar progreso, visitas y satisfacción por día/semana/mes.
+CREATE TABLE IF NOT EXISTS seguimiento_socio (
+    id_seguimiento SERIAL PRIMARY KEY,
+    id_socio INT NOT NULL REFERENCES socios(id_socio) ON DELETE CASCADE,
+    fecha DATE NOT NULL DEFAULT CURRENT_DATE,
+    visitas_semana NUMERIC(3,1),
+    progreso_meta NUMERIC(5,1),
+    satisfaccion SMALLINT,
+    registrado_por VARCHAR(160),
+    UNIQUE (id_socio, fecha)
+);
+
+-- Check de ejercicios completados por el socio (rutina real, no estado local).
+CREATE TABLE IF NOT EXISTS rutina_checks (
+    id_check SERIAL PRIMARY KEY,
+    id_socio INT NOT NULL REFERENCES socios(id_socio) ON DELETE CASCADE,
+    fecha DATE NOT NULL DEFAULT CURRENT_DATE,
+    dia SMALLINT NOT NULL,
+    ejercicio VARCHAR(120) NOT NULL,
+    completado SMALLINT NOT NULL DEFAULT 1,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (id_socio, fecha, dia, ejercicio)
+);
+
+-- Observaciones del entrenador, persistidas y visibles en la ficha del socio.
+CREATE TABLE IF NOT EXISTS observaciones (
+    id_observacion SERIAL PRIMARY KEY,
+    id_socio INT NOT NULL REFERENCES socios(id_socio) ON DELETE CASCADE,
+    autor VARCHAR(160),
+    texto TEXT NOT NULL,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- -----------------------------------------------------------------------------
 -- 2) Índices.
 -- -----------------------------------------------------------------------------
@@ -167,6 +212,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_socios_dni ON socios(dni) WHERE dni IS NOT 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_socios_email ON socios(email) WHERE email IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_usuarios_rol ON usuarios(rol);
 CREATE INDEX IF NOT EXISTS idx_usuarios_socio ON usuarios(id_socio);
+CREATE INDEX IF NOT EXISTS idx_asistencias_socio ON asistencias(id_socio, fecha);
+CREATE INDEX IF NOT EXISTS idx_asistencias_fecha ON asistencias(fecha);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_asistencias_socio_fecha
+    ON asistencias(id_socio, fecha);
+CREATE INDEX IF NOT EXISTS idx_seguimiento_socio ON seguimiento_socio(id_socio, fecha);
+CREATE INDEX IF NOT EXISTS idx_rutina_checks_socio ON rutina_checks(id_socio, fecha);
+CREATE INDEX IF NOT EXISTS idx_observaciones_socio ON observaciones(id_socio, creado_en DESC);
 
 -- Unicidad para que una reintentada de POST /pagos no duplique la operación.
 -- Índices completos (en PostgreSQL los NULL no colisionan) para que

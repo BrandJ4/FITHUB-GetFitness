@@ -1,4 +1,5 @@
 /** Gráficos ligeros en SVG/CSS construidos con datos reales de la API. */
+import { useState } from "react";
 import type { Tone } from "./ui";
 
 const COLORES: Record<Tone, string> = {
@@ -6,15 +7,31 @@ const COLORES: Record<Tone, string> = {
   blue: "#3678e8", gray: "#cbd5d0", violet: "#6554e9",
 };
 
-export function BarChart({ values, labels }: { values: number[]; labels: string[] }) {
+export function BarChart({
+  values, labels, unidad = "", onSelect, seleccion,
+}: {
+  values: number[];
+  labels: string[];
+  unidad?: string;
+  onSelect?: (indice: number) => void;
+  seleccion?: number;
+}) {
   const max = Math.max(1, ...values);
   return (
-    <div className="bar-chart">
+    <div className={`bar-chart${onSelect ? " interactive" : ""}`}>
       <div className="chart-lines"><i /><i /><i /><i /></div>
       {values.map((v, i) => (
-        <div className="bar-col" key={i}>
-          <span className={v === max ? "peak" : ""} style={{ height: `${Math.max(3, (v / max) * 100)}%` }}>
-            {v === max && <b>{v}</b>}
+        <div
+          className={`bar-col${seleccion === i ? " selected" : ""}`}
+          key={i}
+          title={`${labels[i] ?? ""}: ${v}${unidad}`}
+          onClick={onSelect ? () => onSelect(i) : undefined}
+          role={onSelect ? "button" : undefined}
+          tabIndex={onSelect ? 0 : undefined}
+          onKeyDown={onSelect ? (e) => { if (e.key === "Enter" || e.key === " ") onSelect(i); } : undefined}
+        >
+          <span className={v === max && v > 0 ? "peak" : ""} style={{ height: `${Math.max(v ? 3 : 0, (v / max) * 100)}%` }}>
+            <b>{v}</b>
           </span>
           <small>{labels[i] ?? ""}</small>
         </div>
@@ -24,6 +41,7 @@ export function BarChart({ values, labels }: { values: number[]; labels: string[
 }
 
 export function Donut({ segments }: { segments: { label: string; value: number; tone: Tone }[] }) {
+  const [activo, setActivo] = useState<number | null>(null);
   const total = segments.reduce((s, x) => s + x.value, 0);
   let acumulado = 0;
   const partes = segments.map((s) => {
@@ -32,14 +50,31 @@ export function Donut({ segments }: { segments: { label: string; value: number; 
     const fin = total ? (acumulado / total) * 100 : 0;
     return `${COLORES[s.tone]} ${inicio}% ${fin}%`;
   });
+  const detalle = activo === null ? null : segments[activo];
   return (
     <div className="ring-row">
-      <div className="ring" style={{ background: total ? `conic-gradient(${partes.join(",")})` : "#ebefed" }}>
-        <div><strong>{total}</strong><span>socios</span></div>
+      <div
+        className="ring"
+        style={{ background: total ? `conic-gradient(${partes.join(",")})` : "#ebefed" }}
+        onMouseLeave={() => setActivo(null)}
+      >
+        <div>
+          <strong>{detalle ? detalle.value : total}</strong>
+          <span>{detalle ? `${detalle.label} · ${((detalle.value / Math.max(1, total)) * 100).toFixed(0)}%` : "socios"}</span>
+        </div>
       </div>
       <div className="mini-stats">
-        {segments.map((s) => (
-          <p key={s.label}><i style={{ background: COLORES[s.tone] }} />{s.label}<strong>{s.value}</strong></p>
+        {segments.map((s, i) => (
+          <p
+            key={s.label}
+            className={activo === i ? "active" : ""}
+            onMouseEnter={() => setActivo(i)}
+            onMouseLeave={() => setActivo(null)}
+            title={`${s.label}: ${s.value} socios (${((s.value / Math.max(1, total)) * 100).toFixed(1)}%)`}
+          >
+            <i style={{ background: COLORES[s.tone] }} />{s.label}<strong>{s.value}</strong>
+            <small>{((s.value / Math.max(1, total)) * 100).toFixed(0)}%</small>
+          </p>
         ))}
       </div>
     </div>

@@ -18,7 +18,7 @@ const CUENTAS_DEMO = [
   { label: "Administrador", email: "admin@fithub.pe" },
   { label: "Recepción", email: "recepcion@fithub.pe" },
   { label: "Entrenador", email: "entrenador@fithub.pe" },
-  { label: "Socio", email: "10007919" },
+  { label: "Socio", email: "70007919" },
 ];
 
 export default function Login({

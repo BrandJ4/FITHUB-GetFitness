@@ -32,7 +32,7 @@ import psycopg2
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 # --------------------------------------------------------------------------- #
@@ -53,6 +53,8 @@ import ml_get_fitness_gym as ml  # noqa: E402
 import GETFITNESS_blockchain as fitchain  # noqa: E402
 import database as db  # noqa: E402
 import auth as authlib  # noqa: E402
+import rutinas as catalogo_rutinas  # noqa: E402
+from xlsx import crear_xlsx  # noqa: E402
 
 
 def _ruta_config(nombre: str, defecto: str) -> Path:
@@ -372,7 +374,13 @@ class SocioBase(BaseModel):
     abandono: Optional[int] = Field(default=None, ge=0, le=1)
 
 
-class SocioCreate(SocioBase):
+class SocioCreate(BaseModel):
+    """Alta de socio con identidad y solo las variables que la recepción conoce.
+
+    Los campos que alimentan RF/KNN tienen valores por defecto razonables para no
+    inventar métricas en el formulario: se ajustan después con el entrenador.
+    """
+
     id_socio: Optional[int] = Field(default=None, ge=1)
     nombre: str = Field(min_length=3, max_length=120)
     dni: str = Field(min_length=8, max_length=8, pattern=r"^\d{8}$")
@@ -380,6 +388,20 @@ class SocioCreate(SocioBase):
     email: Optional[str] = Field(default=None, max_length=160)
     fecha_nacimiento: Optional[date] = None
     activo: Optional[int] = Field(default=1, ge=0, le=1)
+
+    plan_meses: Literal[1, 3, 6] = 3
+    objetivo: Literal[0, 1, 2] = 0
+    nivel: Literal[1, 2, 3] = 1
+    tipo_rutina: Literal[0, 1, 2, 3] = 3
+    edad: Optional[int] = Field(default=None, ge=16, le=100)
+    meses_antiguedad: int = Field(default=1, ge=1, le=120)
+    visitas_semana: float = Field(default=3, ge=0, le=7)
+    dias_desde_ultima_visita: int = Field(default=0, ge=0, le=365)
+    variacion_asistencia: float = Field(default=0, ge=-100, le=100)
+    rutina_personalizada: Optional[int] = Field(default=None, ge=0, le=1)
+    contactos_seguimiento: int = Field(default=0, ge=0, le=50)
+    progreso_meta: float = Field(default=0, ge=0, le=100)
+    satisfaccion: int = Field(default=4, ge=1, le=5)
 
 
 class LoteRequest(BaseModel):
@@ -397,6 +419,49 @@ class PagoCreate(BaseModel):
     id_pago_padre: Optional[int] = Field(default=None, ge=1)
 
 
+class SocioUpdate(BaseModel):
+    """Actualización parcial de identidad y variables que alimentan RF/KNN."""
+
+    nombre: Optional[str] = Field(default=None, min_length=3, max_length=120)
+    dni: Optional[str] = Field(default=None, min_length=8, max_length=8, pattern=r"^\d{8}$")
+    telefono: Optional[str] = Field(default=None, max_length=15)
+    email: Optional[str] = Field(default=None, max_length=160)
+    fecha_nacimiento: Optional[date] = None
+    activo: Optional[int] = Field(default=None, ge=0, le=1)
+
+    edad: Optional[int] = Field(default=None, ge=16, le=100)
+    meses_antiguedad: Optional[int] = Field(default=None, ge=1, le=120)
+    visitas_semana: Optional[float] = Field(default=None, ge=0, le=7)
+    dias_desde_ultima_visita: Optional[int] = Field(default=None, ge=0, le=365)
+    variacion_asistencia: Optional[float] = Field(default=None, ge=-100, le=100)
+    plan_meses: Optional[Literal[1, 3, 6]] = None
+    contactos_seguimiento: Optional[int] = Field(default=None, ge=0, le=50)
+    progreso_meta: Optional[float] = Field(default=None, ge=0, le=100)
+    satisfaccion: Optional[int] = Field(default=None, ge=1, le=5)
+    objetivo: Optional[Literal[0, 1, 2]] = None
+    nivel: Optional[Literal[1, 2, 3]] = None
+    tipo_rutina: Optional[Literal[0, 1, 2, 3]] = None
+    rutina_personalizada: Optional[int] = Field(default=None, ge=0, le=1)
+
+
+class AsistenciaCreate(BaseModel):
+    id_socio: int = Field(ge=1)
+    fecha: Optional[date] = None
+    metodo: Literal["qr", "manual", "busqueda", "recepcion"] = "manual"
+    forzar: bool = False
+
+
+class CheckRutina(BaseModel):
+    fecha: Optional[date] = None
+    dia: int = Field(ge=1, le=7)
+    ejercicio: str = Field(min_length=2, max_length=120)
+    completado: bool = True
+
+
+class ObservacionCreate(BaseModel):
+    texto: str = Field(min_length=3, max_length=2000)
+
+
 # --------------------------------------------------------------------------- #
 # Salud y administración
 # --------------------------------------------------------------------------- #
@@ -412,6 +477,7 @@ def health():
                        (SELECT COUNT(*) FROM riesgo_socio) AS riesgo,
                        (SELECT COUNT(*) FROM pagos) AS pagos,
                        (SELECT COUNT(*) FROM usuarios) AS usuarios,
+                       (SELECT COUNT(*) FROM asistencias) AS asistencias,
                        (SELECT COUNT(*) FROM pagos WHERE estado_pago = 'pendiente') AS pagos_pendientes,
                        (SELECT COALESCE(SUM(saldo), 0) FROM pagos
                         WHERE estado_pago = 'pendiente') AS saldo_pendiente
@@ -542,7 +608,7 @@ def aplicar_esquema(usuario: dict[str, Any] = Depends(roles("admin"))):
 @app.get("/socios")
 def listar_socios(
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=500),
+    limit: int = Query(100, ge=1, le=2000),
     nivel_riesgo: Optional[str] = Query(None),
     q: Optional[str] = Query(None, min_length=1, max_length=120),
 ):
@@ -583,9 +649,10 @@ def detalle_socio(id_socio: int):
         SELECT s.*,
                r.prob_abandono, r.nivel_riesgo, r.accion_seguimiento,
                r.rutina_recomendada, r.rutina_actual, r.cambiar_rutina,
-               u.plan_meses AS plan_pago, u.monto, u.metodo, u.fecha_pago,
-               u.estado, u.fecha_vencimiento, u.hash_transaccion,
-               u.id_pago_blockchain, u.bloque_hash
+               u.id_pago AS ultimo_pago_id, u.plan_meses AS plan_pago, u.monto,
+               u.monto_plan, u.saldo, u.estado, u.estado_pago, u.estado_efectivo,
+               u.metodo, u.fecha_pago, u.fecha_vencimiento, u.fecha_limite_pago,
+               u.hash_transaccion, u.id_pago_blockchain, u.bloque_indice, u.bloque_hash
         FROM socios s
         LEFT JOIN riesgo_socio r ON r.id_socio = s.id_socio
         LEFT JOIN v_ultimo_pago u ON u.id_socio = s.id_socio
@@ -596,6 +663,1023 @@ def detalle_socio(id_socio: int):
     if fila is None:
         raise HTTPException(status_code=404, detail=f"No existe el socio {id_socio}")
     return _normalizar(fila)
+
+
+# --------------------------------------------------------------------------- #
+# Ficha ampliada: edición, borrado, historial exportable y operaciones
+# --------------------------------------------------------------------------- #
+VARIABLES_MODELO = {
+    "edad", "meses_antiguedad", "visitas_semana", "dias_desde_ultima_visita",
+    "variacion_asistencia", "plan_meses", "rutina_personalizada",
+    "contactos_seguimiento", "progreso_meta", "satisfaccion", "objetivo",
+    "nivel", "tipo_rutina",
+}
+IDENTIDAD = {"nombre", "dni", "telefono", "email", "fecha_nacimiento", "activo"}
+
+
+def _socio_o_404(conn, id_socio: int) -> dict:
+    fila = db.fetch_one(conn, "SELECT * FROM socios WHERE id_socio = %s", (id_socio,))
+    if fila is None:
+        raise HTTPException(status_code=404, detail=f"No existe el socio {id_socio}")
+    return dict(fila)
+
+
+def _puede_ver(id_socio: int, usuario: dict[str, Any]) -> bool:
+    return str(usuario.get("rol")) != "socio" or int(usuario.get("id_socio") or 0) == id_socio
+
+
+def _rango_periodo(periodo: str) -> tuple[date, date, str]:
+    """Devuelve desde, hasta y unidad (día o mes) para los filtros de la UI."""
+    hoy = date.today()
+    valor = (periodo or "mes").strip().lower()
+    if valor in {"dia", "día", "1d"}:
+        return hoy, hoy, "dia"
+    if valor in {"semana", "7d"}:
+        return hoy - timedelta(days=6), hoy, "dia"
+    if valor in {"anio", "año", "12m"}:
+        total_meses = hoy.year * 12 + hoy.month - 1 - 11
+        return date(total_meses // 12, total_meses % 12 + 1, 1), hoy, "mes"
+    return hoy - timedelta(days=29), hoy, "dia"
+
+
+def _serie_asistencias(conn, id_socio: int | None, periodo: str) -> dict[str, Any]:
+    desde, hasta, unidad = _rango_periodo(periodo)
+    parametros: list[Any] = [desde, hasta]
+    filtro = ""
+    if id_socio is not None:
+        filtro = " AND id_socio = %s"
+        parametros.append(id_socio)
+    filas = db.fetch_all(
+        conn,
+        f"""
+        SELECT fecha, COUNT(*) AS n
+        FROM asistencias
+        WHERE fecha BETWEEN %s AND %s{filtro}
+        GROUP BY fecha
+        ORDER BY fecha
+        """,
+        parametros,
+    )
+    mapa: dict[str, int] = {str(f["fecha"]): int(f["n"]) for f in filas}
+
+    etiquetas: list[str] = []
+    valores: list[int] = []
+    if unidad == "mes":
+        total = hasta.year * 12 + hasta.month - 1
+        inicio = desde.year * 12 + desde.month - 1
+        for indice in range(inicio, total + 1):
+            anio, mes = indice // 12, indice % 12 + 1
+            clave = f"{anio:04d}-{mes:02d}"
+            etiquetas.append(f"{mes:02d}/{anio}")
+            valores.append(
+                sum(v for f, v in mapa.items() if f.startswith(clave))
+            )
+    else:
+        for i in range((hasta - desde).days + 1):
+            dia = desde + timedelta(days=i)
+            etiquetas.append(dia.strftime("%d/%m"))
+            valores.append(mapa.get(dia.isoformat(), 0))
+    return {
+        "periodo": periodo,
+        "desde": desde.isoformat(),
+        "hasta": hasta.isoformat(),
+        "total": sum(valores),
+        "promedio": round(sum(valores) / max(1, len(valores)), 2),
+        "etiquetas": etiquetas,
+        "valores": valores,
+    }
+
+
+@app.get("/asistencias")
+def listar_asistencias(
+    id_socio: Optional[int] = Query(None, ge=1),
+    desde: Optional[date] = Query(None),
+    hasta: Optional[date] = Query(None),
+    limit: int = Query(300, ge=1, le=2000),
+    usuario: dict[str, Any] = Depends(usuario_actual),
+):
+    if id_socio is not None and not _puede_ver(id_socio, usuario):
+        raise HTTPException(status_code=403, detail="Solo puedes consultar tu propia asistencia.")
+    condiciones = []
+    parametros: list[Any] = []
+    if id_socio is not None:
+        condiciones.append("a.id_socio = %s")
+        parametros.append(id_socio)
+    if desde is not None:
+        condiciones.append("a.fecha >= %s")
+        parametros.append(desde)
+    if hasta is not None:
+        condiciones.append("a.fecha <= %s")
+        parametros.append(hasta)
+    where = "WHERE " + " AND ".join(condiciones) if condiciones else ""
+    parametros.append(limit)
+    with db.get_connection() as conn:
+        filas = db.fetch_all(
+            conn,
+            f"""
+            SELECT a.*, s.nombre, s.dni
+            FROM asistencias a
+            JOIN socios s ON s.id_socio = a.id_socio
+            {where}
+            ORDER BY a.fecha DESC, a.id_asistencia DESC
+            LIMIT %s
+            """,
+            parametros,
+        )
+    return [_normalizar(f) for f in filas]
+
+
+@app.get("/asistencias/resumen")
+def resumen_asistencias(
+    periodo: str = Query("semana"),
+    id_socio: Optional[int] = Query(None, ge=1),
+    usuario: dict[str, Any] = Depends(usuario_actual),
+):
+    if id_socio is not None and not _puede_ver(id_socio, usuario):
+        raise HTTPException(status_code=403, detail="Solo puedes consultar tu propia asistencia.")
+    with db.get_connection() as conn:
+        serie = _serie_asistencias(conn, id_socio, periodo)
+        filtro = "WHERE id_socio = %s" if id_socio is not None else ""
+        params = (id_socio,) if id_socio is not None else ()
+        por_metodo = db.fetch_all(
+            conn,
+            f"""
+            SELECT metodo, COUNT(*) AS n
+            FROM asistencias
+            {filtro}
+            GROUP BY metodo
+            ORDER BY n DESC
+            """,
+            params,
+        )
+    serie["por_metodo"] = {str(f["metodo"]): int(f["n"]) for f in por_metodo}
+    return serie
+
+
+DIAS_SEMANA = ["L", "M", "X", "J", "V", "S", "D"]
+
+
+def _matriz_asistencias(
+    conn, periodo: str, id_socio: int | None = None
+) -> dict[str, Any]:
+    """Matriz socio x día para las vistas de asistencia del entrenador/socio."""
+    hoy = date.today()
+    valor = (periodo or "semana").strip().lower()
+    if valor in {"mes", "month", "30d"}:
+        desde = hoy.replace(day=1)
+        unidad = "mes"
+    elif valor in {"anio", "año", "year"}:
+        desde = date(hoy.year, 1, 1)
+        unidad = "anio"
+    else:
+        desde, unidad = hoy - timedelta(days=6), "semana"
+    hasta = hoy
+
+    filtro = " AND a.id_socio = %s" if id_socio is not None else ""
+    parametros: list[Any] = [desde, hasta]
+    if id_socio is not None:
+        parametros.append(id_socio)
+    marcas = db.fetch_all(
+        conn,
+        f"""
+        SELECT a.id_socio, a.fecha
+        FROM asistencias a
+        WHERE a.fecha BETWEEN %s AND %s{filtro}
+        """,
+        parametros,
+    )
+    asistio: set[tuple[int, str]] = {
+        (int(m["id_socio"]), str(m["fecha"])) for m in marcas
+    }
+
+    condicion_socio = "WHERE id_socio = %s" if id_socio is not None else ""
+    params_socios = (id_socio,) if id_socio is not None else ()
+    socios = db.fetch_all(
+        conn,
+        f"""
+        SELECT id_socio, nombre, dni
+        FROM socios
+        {condicion_socio}
+        ORDER BY nombre NULLS LAST, id_socio
+        """,
+        params_socios,
+    )
+
+    dias = [desde + timedelta(days=i) for i in range((hasta - desde).days + 1)]
+    etiquetas = [d.strftime("%d") for d in dias]
+    dias_semana = [DIAS_SEMANA[d.weekday()] for d in dias]
+
+    filas = []
+    for socio in socios:
+        id_actual = int(socio["id_socio"])
+        marcas_socio = [
+            1 if (id_actual, d.isoformat()) in asistio else 0 for d in dias
+        ]
+        filas.append(
+            {
+                "id_socio": id_actual,
+                "nombre": socio.get("nombre"),
+                "dni": socio.get("dni"),
+                "dias": marcas_socio,
+                "total": sum(marcas_socio),
+            }
+        )
+
+    return {
+        "periodo": unidad,
+        "desde": desde.isoformat(),
+        "hasta": hasta.isoformat(),
+        "dias": [
+            {
+                "fecha": d.isoformat(),
+                "etiqueta": etiquetas[i],
+                "semana": dias_semana[i],
+            }
+            for i, d in enumerate(dias)
+        ],
+        "socios": filas,
+        "total_registros": len(marcas),
+    }
+
+
+@app.get("/asistencias/matriz")
+def matriz_asistencias(
+    periodo: str = Query("semana"),
+    id_socio: Optional[int] = Query(None, ge=1),
+    usuario: dict[str, Any] = Depends(usuario_actual),
+):
+    if id_socio is not None and not _puede_ver(id_socio, usuario):
+        raise HTTPException(status_code=403, detail="Solo puedes consultar tu propia asistencia.")
+    with db.get_connection() as conn:
+        return _matriz_asistencias(conn, periodo, id_socio)
+
+
+@app.get("/asistencias/matriz.xlsx")
+def exportar_matriz_asistencias(
+    periodo: str = Query("semana"),
+    id_socio: Optional[int] = Query(None, ge=1),
+    usuario: dict[str, Any] = Depends(roles("admin", "recepcion", "entrenador", "socio")),
+):
+    if id_socio is not None and not _puede_ver(id_socio, usuario):
+        raise HTTPException(status_code=403, detail="Solo puedes consultar tu propia asistencia.")
+    with db.get_connection() as conn:
+        matriz = _matriz_asistencias(conn, periodo, id_socio)
+    cabecera = ["ID", "Socio", "DNI"] + [
+        f"{d['semana']} {d['etiqueta']}" for d in matriz["dias"]
+    ] + ["Total"]
+    filas = [cabecera]
+    for socio in matriz["socios"]:
+        filas.append(
+            [socio["id_socio"], socio["nombre"], socio["dni"]]
+            + ["Sí" if valor else "" for valor in socio["dias"]]
+            + [socio["total"]]
+        )
+    contenido = crear_xlsx([
+        (
+            f"Asistencia {matriz['periodo']}",
+            [["Desde", matriz["desde"]], ["Hasta", matriz["hasta"]], []] + filas,
+        )
+    ])
+    nombre = f"asistencia_{matriz['periodo']}_{matriz['desde']}.xlsx"
+    return Response(
+        content=contenido,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{nombre}"'},
+    )
+
+
+@app.post("/asistencias", status_code=201)
+def registrar_asistencia(
+    payload: AsistenciaCreate,
+    usuario: dict[str, Any] = Depends(usuario_actual),
+):
+    if not _puede_ver(payload.id_socio, usuario):
+        raise HTTPException(status_code=403, detail="Solo puedes registrar tu propia asistencia.")
+    fecha = payload.fecha or date.today()
+    if fecha > date.today():
+        raise HTTPException(status_code=422, detail="No se puede registrar una visita futura.")
+    try:
+        with db.get_connection() as conn:
+            socio = _socio_o_404(conn, payload.id_socio)
+            membresia = db.fetch_one(
+                conn,
+                "SELECT * FROM v_ultimo_pago WHERE id_socio = %s",
+                (payload.id_socio,),
+            )
+            if membresia is None:
+                raise HTTPException(
+                    status_code=403,
+                    detail={
+                        "mensaje": "El socio no tiene una membresía registrada.",
+                        "autorizado": False,
+                        "id_socio": payload.id_socio,
+                    },
+                )
+            vencimiento = membresia.get("fecha_vencimiento")
+            dias = (vencimiento - fecha).days if vencimiento is not None else None
+            autorizado = dias is not None and dias >= 0
+            if not autorizado and not payload.forzar:
+                raise HTTPException(
+                    status_code=403,
+                    detail={
+                        "mensaje": (
+                            "Membresía vencida: renueva el plan antes de registrar el ingreso."
+                            if dias is not None
+                            else "La membresía no tiene fecha de vencimiento."
+                        ),
+                        "autorizado": False,
+                        "id_socio": payload.id_socio,
+                        "dias_restantes": dias,
+                        "membresia": _normalizar(membresia),
+                    },
+                )
+            if not autorizado and str(usuario.get("rol")) not in ("admin", "recepcion"):
+                raise HTTPException(status_code=403, detail="Solo recepción o administración puede forzar el ingreso.")
+
+            existente = db.fetch_one(
+                conn,
+                "SELECT * FROM asistencias WHERE id_socio = %s AND fecha = %s",
+                (payload.id_socio, fecha),
+            )
+            if existente is not None:
+                return {
+                    "registrada": False,
+                    "ya_registrada": True,
+                    "autorizado": autorizado,
+                    "asistencia": _normalizar(existente),
+                    "socio": _normalizar(socio),
+                    "dias_restantes": dias,
+                    "membresia": _normalizar(membresia),
+                }
+
+            fila = db.fetch_one(
+                conn,
+                """
+                INSERT INTO asistencias (id_socio, fecha, metodo, registrado_por)
+                VALUES (%s, %s, %s, %s)
+                RETURNING *
+                """,
+                (payload.id_socio, fecha, payload.metodo, usuario.get("email")),
+            )
+    except HTTPException:
+        raise
+    except (psycopg2.Error, RuntimeError) as exc:
+        raise HTTPException(status_code=500, detail=str(exc).strip())
+
+    return {
+        "registrada": True,
+        "ya_registrada": False,
+        "autorizado": autorizado,
+        "asistencia": _normalizar(fila),
+        "socio": _normalizar(socio),
+        "dias_restantes": dias,
+        "membresia": _normalizar(membresia),
+    }
+
+
+@app.patch("/socios/{id_socio}")
+def actualizar_socio(
+    id_socio: int,
+    payload: SocioUpdate,
+    usuario: dict[str, Any] = Depends(roles("admin", "entrenador", "recepcion")),
+):
+    """Edita identidad y variables RF/KNN y, si corresponde, recalcula el riesgo."""
+    cambios = payload.model_dump(exclude_unset=True, exclude_none=True)
+    if not cambios:
+        raise HTTPException(status_code=422, detail="No enviaste cambios para el socio.")
+    if not set(cambios) & (IDENTIDAD | VARIABLES_MODELO):
+        raise HTTPException(status_code=422, detail="No hay campos editables en la petición.")
+
+    try:
+        with db.get_connection() as conn:
+            actual = _socio_o_404(conn, id_socio)
+            if "email" in cambios:
+                email = str(cambios["email"] or "").strip().lower()
+                if not email or not _email_valido(email):
+                    raise HTTPException(status_code=422, detail="El correo no tiene un formato válido.")
+                cambios["email"] = email
+                ocupado = db.fetch_one(
+                    conn,
+                    "SELECT id_socio FROM socios WHERE lower(email) = lower(%s) AND id_socio <> %s",
+                    (email, id_socio),
+                )
+                if ocupado is not None:
+                    raise HTTPException(status_code=409, detail="Ese correo ya pertenece a otro socio.")
+            if "dni" in cambios:
+                repetido = db.fetch_one(
+                    conn,
+                    "SELECT id_socio FROM socios WHERE dni = %s AND id_socio <> %s",
+                    (cambios["dni"], id_socio),
+                )
+                if repetido is not None:
+                    raise HTTPException(status_code=409, detail="Ese DNI ya pertenece a otro socio.")
+
+            fusionado = {**actual, **cambios}
+            if "rutina_personalizada" not in cambios and ({"objetivo", "nivel", "tipo_rutina"} & set(cambios)):
+                fusionado["rutina_personalizada"] = int(
+                    int(fusionado["tipo_rutina"]) == ml.rutina_ideal(int(fusionado["objetivo"]), int(fusionado["nivel"]))
+                )
+                cambios["rutina_personalizada"] = fusionado["rutina_personalizada"]
+
+            columnas = list(cambios)
+            db.execute(
+                conn,
+                f"UPDATE socios SET {', '.join(f'{c} = %s' for c in columnas)} WHERE id_socio = %s",
+                [cambios[c] for c in columnas] + [id_socio],
+            )
+            if "nombre" in cambios or "email" in cambios or "activo" in cambios:
+                db.execute(
+                    conn,
+                    """
+                    UPDATE usuarios
+                    SET nombre = COALESCE(%s, nombre),
+                        email = COALESCE(%s, email),
+                        activo = COALESCE(%s, activo)
+                    WHERE id_socio = %s AND rol = 'socio'
+                    """,
+                    (
+                        cambios.get("nombre"),
+                        cambios.get("email"),
+                        cambios.get("activo"),
+                        id_socio,
+                    ),
+                )
+
+            nuevo = _socio_o_404(conn, id_socio)
+            prediccion = None
+            if set(cambios) & VARIABLES_MODELO:
+                prediccion = _predecir(nuevo)
+                fila_riesgo = pd.DataFrame(
+                    [
+                        {
+                            "id_socio": id_socio,
+                            "prob_abandono": prediccion["prob_abandono"],
+                            "nivel_riesgo": prediccion["nivel_riesgo"],
+                            "accion_seguimiento": prediccion["accion_seguimiento"],
+                            "rutina_recomendada": prediccion["rutina_recomendada"],
+                            "rutina_actual": prediccion["rutina_actual"],
+                            "cambiar_rutina": prediccion["cambiar_rutina"],
+                        }
+                    ]
+                )
+                db.upsert_riesgo(conn, fila_riesgo, {id_socio})
+                db.execute(
+                    conn,
+                    """
+                    INSERT INTO seguimiento_socio
+                        (id_socio, fecha, visitas_semana, progreso_meta, satisfaccion, registrado_por)
+                    VALUES (%s, CURRENT_DATE, %s, %s, %s, %s)
+                    ON CONFLICT (id_socio, fecha) DO UPDATE SET
+                        visitas_semana = EXCLUDED.visitas_semana,
+                        progreso_meta = EXCLUDED.progreso_meta,
+                        satisfaccion = EXCLUDED.satisfaccion,
+                        registrado_por = EXCLUDED.registrado_por
+                    """,
+                    (
+                        id_socio,
+                        float(nuevo.get("visitas_semana") or 0),
+                        float(nuevo.get("progreso_meta") or 0),
+                        int(nuevo.get("satisfaccion") or 3),
+                        usuario.get("email"),
+                    ),
+                )
+    except HTTPException:
+        raise
+    except (psycopg2.Error, RuntimeError) as exc:
+        raise HTTPException(status_code=500, detail=str(exc).strip())
+
+    return {
+        "id_socio": id_socio,
+        "socio": _normalizar(nuevo),
+        "prediccion": prediccion,
+        "actualizado_por": usuario.get("email"),
+    }
+
+
+@app.delete("/socios/{id_socio}")
+def eliminar_socio(
+    id_socio: int,
+    usuario: dict[str, Any] = Depends(roles("admin")),
+):
+    try:
+        with db.get_connection() as conn:
+            socio = _socio_o_404(conn, id_socio)
+            db.execute(conn, "DELETE FROM usuarios WHERE id_socio = %s", (id_socio,))
+            db.execute(conn, "DELETE FROM socios WHERE id_socio = %s", (id_socio,))
+    except HTTPException:
+        raise
+    except (psycopg2.Error, RuntimeError) as exc:
+        raise HTTPException(status_code=500, detail=str(exc).strip())
+    return {
+        "eliminado": True,
+        "id_socio": id_socio,
+        "nombre": socio.get("nombre"),
+        "nota": (
+            "Se eliminaron la ficha, sus pagos, asistencias, riesgo y cuenta de acceso. "
+            "Los comprobantes ya sellados permanecen en FitChain como historial inmutable."
+        ),
+        "eliminado_por": usuario.get("email"),
+    }
+
+
+@app.get("/socios/{id_socio}/progreso")
+def progreso_socio(
+    id_socio: int,
+    periodo: str = Query("mes"),
+    usuario: dict[str, Any] = Depends(usuario_actual),
+):
+    if not _puede_ver(id_socio, usuario):
+        raise HTTPException(status_code=403, detail="Solo puedes consultar tu propio progreso.")
+    with db.get_connection() as conn:
+        _socio_o_404(conn, id_socio)
+        serie = _serie_asistencias(conn, id_socio, periodo)
+        filas = db.fetch_all(
+            conn,
+            """
+            SELECT fecha, visitas_semana, progreso_meta, satisfaccion
+            FROM seguimiento_socio
+            WHERE id_socio = %s AND fecha >= CURRENT_DATE - INTERVAL '365 days'
+            ORDER BY fecha
+            """,
+            (id_socio,),
+        )
+    datos = [_normalizar(f) for f in filas]
+    ultimo = datos[-1] if datos else {}
+    satisfacciones = [float(f["satisfaccion"]) for f in datos if f.get("satisfaccion") is not None]
+    return {
+        "id_socio": id_socio,
+        "periodo": periodo,
+        "asistencias": serie,
+        "seguimiento": datos,
+        "actual": {
+            "progreso_meta": ultimo.get("progreso_meta", 0),
+            "satisfaccion": ultimo.get("satisfaccion", 0),
+            "visitas_semana": ultimo.get("visitas_semana", 0),
+        },
+        "satisfaccion_promedio": round(sum(satisfacciones) / len(satisfacciones), 2) if satisfacciones else 0,
+    }
+
+
+@app.get("/socios/{id_socio}/observaciones")
+def listar_observaciones(
+    id_socio: int,
+    usuario: dict[str, Any] = Depends(usuario_actual),
+):
+    if not _puede_ver(id_socio, usuario):
+        raise HTTPException(status_code=403, detail="No tienes acceso a esta ficha.")
+    with db.get_connection() as conn:
+        _socio_o_404(conn, id_socio)
+        filas = db.fetch_all(
+            conn,
+            """
+            SELECT id_observacion, id_socio, autor, texto, creado_en
+            FROM observaciones
+            WHERE id_socio = %s
+            ORDER BY creado_en DESC
+            LIMIT 100
+            """,
+            (id_socio,),
+        )
+    return [_normalizar(f) for f in filas]
+
+
+@app.post("/socios/{id_socio}/observaciones", status_code=201)
+def crear_observacion(
+    id_socio: int,
+    payload: ObservacionCreate,
+    usuario: dict[str, Any] = Depends(roles("admin", "entrenador")),
+):
+    try:
+        with db.get_connection() as conn:
+            _socio_o_404(conn, id_socio)
+            fila = db.fetch_one(
+                conn,
+                """
+                INSERT INTO observaciones (id_socio, autor, texto)
+                VALUES (%s, %s, %s)
+                RETURNING *
+                """,
+                (id_socio, usuario.get("nombre") or usuario.get("email"), payload.texto.strip()),
+            )
+    except HTTPException:
+        raise
+    except (psycopg2.Error, RuntimeError) as exc:
+        raise HTTPException(status_code=500, detail=str(exc).strip())
+    return _normalizar(fila)
+
+
+@app.get("/socios/{id_socio}/export.xlsx")
+def exportar_historial(
+    id_socio: int,
+    usuario: dict[str, Any] = Depends(usuario_actual),
+):
+    """Descarga real de .xlsx (OOXML generado con la librería estándar)."""
+    if not _puede_ver(id_socio, usuario):
+        raise HTTPException(status_code=403, detail="No tienes acceso a este historial.")
+    try:
+        with db.get_connection() as conn:
+            socio = _socio_o_404(conn, id_socio)
+            riesgo = db.fetch_one(conn, "SELECT * FROM riesgo_socio WHERE id_socio = %s", (id_socio,))
+            ultimo = db.fetch_one(conn, "SELECT * FROM v_ultimo_pago WHERE id_socio = %s", (id_socio,))
+            pagos = db.fetch_all(
+                conn,
+                """
+                SELECT * FROM pagos WHERE id_socio = %s
+                ORDER BY fecha_pago, id_pago
+                """,
+                (id_socio,),
+            )
+            asistencias = db.fetch_all(
+                conn,
+                """
+                SELECT fecha, hora, metodo, registrado_por
+                FROM asistencias
+                WHERE id_socio = %s
+                ORDER BY fecha DESC, id_asistencia DESC
+                """,
+                (id_socio,),
+            )
+            checks = db.fetch_all(
+                conn,
+                """
+                SELECT fecha, dia, ejercicio, completado
+                FROM rutina_checks
+                WHERE id_socio = %s
+                ORDER BY fecha DESC, dia, ejercicio
+                """,
+                (id_socio,),
+            )
+    except HTTPException:
+        raise
+    except (psycopg2.Error, RuntimeError) as exc:
+        raise HTTPException(status_code=500, detail=str(exc).strip())
+
+    socio = _normalizar(socio)
+    tipo = int(socio.get("tipo_rutina") or 3)
+    sesiones = catalogo_rutinas.sesiones(tipo, socio.get("visitas_semana") or 3)
+    rutina = catalogo_rutinas.catalogo(tipo)
+
+    resumen = [
+        ["GET FITNESS GYM · Ficha del socio"],
+        ["ID", socio.get("id_socio")],
+        ["Nombre", socio.get("nombre")],
+        ["DNI", socio.get("dni")],
+        ["Email", socio.get("email")],
+        ["Teléfono", socio.get("telefono")],
+        ["Estado", "Activo" if int(socio.get("activo") or 1) == 1 else "Inactivo"],
+        ["Objetivo", ml.OBJETIVOS.get(int(socio.get("objetivo") or 0), "—")],
+        ["Nivel", ml.NIVELES.get(int(socio.get("nivel") or 1), "—")],
+        ["Rutina", rutina["nombre"]],
+        ["Visitas/semana", socio.get("visitas_semana")],
+        ["Progreso de meta", socio.get("progreso_meta")],
+        ["Satisfacción", socio.get("satisfaccion")],
+        ["Riesgo", (riesgo or {}).get("nivel_riesgo")],
+        ["Probabilidad de abandono", (riesgo or {}).get("prob_abandono")],
+        ["Acción sugerida", (riesgo or {}).get("accion_seguimiento")],
+        ["Último pago", (ultimo or {}).get("fecha_pago")],
+        ["Vencimiento", (ultimo or {}).get("fecha_vencimiento")],
+        ["Estado de pago", (ultimo or {}).get("estado_efectivo")],
+        ["Hash FitChain", (ultimo or {}).get("hash_transaccion")],
+        ["Bloque", (ultimo or {}).get("bloque_indice")],
+        ["Generado", datetime.now().isoformat(timespec="seconds")],
+    ]
+    filas_pagos = [["ID pago", "ID blockchain", "Plan", "Monto", "Método", "Fecha de pago", "Vencimiento", "Estado", "Saldo", "Hash", "Bloque"]]
+    for p in pagos:
+        p = _normalizar(p)
+        filas_pagos.append([
+            p.get("id_pago"), p.get("id_pago_blockchain"), p.get("plan_meses"),
+            p.get("monto"), p.get("metodo"), p.get("fecha_pago"), p.get("fecha_limite"),
+            p.get("estado_pago"), p.get("saldo"), p.get("hash_transaccion"), p.get("bloque_indice"),
+        ])
+    filas_asistencias = [["Fecha", "Hora", "Método", "Registrado por"]]
+    for a in asistencias:
+        a = _normalizar(a)
+        filas_asistencias.append([a.get("fecha"), a.get("hora"), a.get("metodo"), a.get("registrado_por")])
+    filas_rutina = [["Día", "Ejercicio", "Series", "Repeticiones", "Descanso"]]
+    for sesion in sesiones:
+        for ejercicio in sesion["ejercicios"]:
+            filas_rutina.append([
+                sesion["nombre"], ejercicio["nombre"], ejercicio["series"],
+                ejercicio["reps"], ejercicio["descanso"],
+            ])
+    filas_checks = [["Fecha", "Día", "Ejercicio", "Completado"]]
+    for c in checks:
+        c = _normalizar(c)
+        filas_checks.append([c.get("fecha"), c.get("dia"), c.get("ejercicio"), "Sí" if c.get("completado") else "No"])
+
+    contenido = crear_xlsx([
+        ("Resumen", resumen),
+        ("Pagos", filas_pagos),
+        ("Asistencias", filas_asistencias),
+        ("Rutina", filas_rutina),
+        ("Checks", filas_checks),
+        ("Riesgo", [["Campo", "Valor"]] + [
+            [clave, valor] for clave, valor in _normalizar(riesgo or {}).items()
+        ]),
+    ])
+    nombre = f"historial_{id_socio}.xlsx"
+    return Response(
+        content=contenido,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{nombre}"'},
+    )
+
+
+@app.get("/rutinas/{id_socio}")
+def rutina_socio(
+    id_socio: int,
+    fecha: Optional[date] = Query(None),
+    usuario: dict[str, Any] = Depends(usuario_actual),
+):
+    if not _puede_ver(id_socio, usuario):
+        raise HTTPException(status_code=403, detail="No tienes acceso a esta rutina.")
+    dia = fecha or date.today()
+    try:
+        with db.get_connection() as conn:
+            socio = _socio_o_404(conn, id_socio)
+            riesgo = db.fetch_one(conn, "SELECT * FROM riesgo_socio WHERE id_socio = %s", (id_socio,))
+            checks = db.fetch_all(
+                conn,
+                "SELECT dia, ejercicio, completado FROM rutina_checks WHERE id_socio = %s AND fecha = %s",
+                (id_socio, dia),
+            )
+    except HTTPException:
+        raise
+    except (psycopg2.Error, RuntimeError) as exc:
+        raise HTTPException(status_code=500, detail=str(exc).strip())
+
+    tipo = int(socio.get("tipo_rutina") or 3)
+    sesiones = catalogo_rutinas.sesiones(tipo, socio.get("visitas_semana") or 3)
+    return {
+        "id_socio": id_socio,
+        "nombre": socio.get("nombre"),
+        "dni": socio.get("dni"),
+        "fecha": dia.isoformat(),
+        "tipo_rutina": tipo,
+        "rutina": catalogo_rutinas.catalogo(tipo),
+        "objetivo": socio.get("objetivo"),
+        "nivel": socio.get("nivel"),
+        "plan_meses": socio.get("plan_meses"),
+        "visitas_semana": socio.get("visitas_semana"),
+        "sesiones": sesiones,
+        "recomendada": {
+            "rutina": (riesgo or {}).get("rutina_recomendada"),
+            "cambiar": (riesgo or {}).get("cambiar_rutina"),
+        },
+        "checks": [_normalizar(c) for c in checks],
+    }
+
+
+@app.post("/rutinas/{id_socio}/check")
+def marcar_ejercicio(
+    id_socio: int,
+    payload: CheckRutina,
+    usuario: dict[str, Any] = Depends(usuario_actual),
+):
+    if not _puede_ver(id_socio, usuario):
+        raise HTTPException(status_code=403, detail="Solo puedes marcar tu propia rutina.")
+    fecha = payload.fecha or date.today()
+    try:
+        with db.get_connection() as conn:
+            _socio_o_404(conn, id_socio)
+            fila = db.fetch_one(
+                conn,
+                """
+                INSERT INTO rutina_checks (id_socio, fecha, dia, ejercicio, completado)
+                VALUES (%s, %s, %s, %s, %s)
+                ON CONFLICT (id_socio, fecha, dia, ejercicio) DO UPDATE SET
+                    completado = EXCLUDED.completado,
+                    creado_en = NOW()
+                RETURNING *
+                """,
+                (id_socio, fecha, payload.dia, payload.ejercicio.strip(), int(payload.completado)),
+            )
+    except HTTPException:
+        raise
+    except (psycopg2.Error, RuntimeError) as exc:
+        raise HTTPException(status_code=500, detail=str(exc).strip())
+    return _normalizar(fila)
+
+
+@app.get("/reportes")
+def reportes(usuario: dict[str, Any] = Depends(roles("admin", "recepcion", "entrenador"))):
+    with db.get_connection() as conn:
+        pagos = db.fetch_one(
+            conn,
+            """
+            SELECT COUNT(*) AS total,
+                   COUNT(*) FILTER (WHERE estado_pago = 'pagado') AS pagados,
+                   COUNT(*) FILTER (WHERE estado_pago = 'pendiente') AS pendientes,
+                   COUNT(*) FILTER (WHERE estado_pago = 'anulado') AS anulados,
+                   COUNT(*) FILTER (WHERE dias_retraso > 0) AS tardios,
+                   COUNT(*) FILTER (WHERE dias_retraso <= 0) AS a_tiempo,
+                   COALESCE(SUM(monto), 0) AS ingresos,
+                   COALESCE(SUM(saldo), 0) AS saldo_pendiente
+            FROM pagos
+            """,
+        )
+        morosidad = db.fetch_one(
+            conn,
+            """
+            SELECT COUNT(*) FILTER (WHERE dias_restantes < 0) AS vencidas,
+                   COUNT(*) FILTER (WHERE dias_restantes BETWEEN 0 AND 7) AS por_vencer,
+                   COUNT(*) FILTER (WHERE dias_restantes > 7) AS activas,
+                   COALESCE(SUM(CASE WHEN dias_restantes < 0 THEN monto ELSE 0 END), 0) AS monto_vencido
+            FROM v_vencimientos
+            """,
+        )
+        metodos = db.fetch_all(
+            conn,
+            """
+            SELECT metodo, COUNT(*) AS n, COALESCE(SUM(monto), 0) AS monto
+            FROM pagos
+            GROUP BY metodo
+            ORDER BY n DESC
+            """,
+        )
+        tardios_riesgo = db.fetch_all(
+            conn,
+            """
+            SELECT COALESCE(r.nivel_riesgo, 'Sin evaluar') AS nivel,
+                   COUNT(*) AS pagos,
+                   COUNT(*) FILTER (WHERE p.dias_retraso > 0) AS tardios,
+                   COALESCE(SUM(p.monto), 0) AS monto
+            FROM pagos p
+            LEFT JOIN riesgo_socio r ON r.id_socio = p.id_socio
+            GROUP BY COALESCE(r.nivel_riesgo, 'Sin evaluar')
+            ORDER BY pagos DESC
+            """,
+        )
+        mensual = db.fetch_all(
+            conn,
+            """
+            SELECT to_char(date_trunc('month', fecha_pago), 'YYYY-MM') AS mes,
+                   COUNT(*) AS pagos,
+                   COALESCE(SUM(monto), 0) AS monto
+            FROM pagos
+            WHERE fecha_pago >= CURRENT_DATE - INTERVAL '11 months'
+            GROUP BY 1
+            ORDER BY 1
+            """,
+        )
+    return {
+        "pagos": _normalizar(pagos),
+        "morosidad": _normalizar(morosidad),
+        "metodos": [_normalizar(m) for m in metodos],
+        "tardios_riesgo": [_normalizar(t) for t in tardios_riesgo],
+        "mensual": [_normalizar(m) for m in mensual],
+    }
+
+
+@app.get("/avisos")
+def listar_avisos(
+    id_socio: Optional[int] = Query(None, ge=1),
+    usuario: dict[str, Any] = Depends(usuario_actual),
+):
+    """Bandeja real de avisos calculada con la ficha, pagos y asistencia.
+
+    El socio solo ve sus propios avisos. Administración/recepción puede pedir
+    los de un socio con `?id_socio=`; sin parámetro reciben un resumen global.
+    """
+    rol = str(usuario.get("rol"))
+    if rol == "socio":
+        id_socio = int(usuario.get("id_socio") or 0) or None
+
+    if id_socio is None:
+        with db.get_connection() as conn:
+            resumen = db.fetch_one(
+                conn,
+                """
+                SELECT (SELECT COUNT(*) FROM pagos WHERE estado_pago = 'pendiente') AS pendientes,
+                       (SELECT COUNT(*) FROM v_vencimientos WHERE dias_restantes < 0) AS vencidas,
+                       (SELECT COUNT(*) FROM riesgo_socio WHERE nivel_riesgo = 'Alto') AS riesgo_alto,
+                       (SELECT COUNT(*) FROM asistencias WHERE fecha = CURRENT_DATE) AS hoy
+                """,
+            )
+        resumen = _normalizar(resumen) or {}
+        avisos = []
+        if int(resumen.get("pendientes") or 0):
+            avisos.append({
+                "id": "global-pendientes", "tipo": "pago", "tono": "amber",
+                "icono": "card", "titulo": "Pagos pendientes",
+                "texto": f"{resumen['pendientes']} membresías tienen saldo por completar.",
+            })
+        if int(resumen.get("vencidas") or 0):
+            avisos.append({
+                "id": "global-vencidas", "tipo": "membresia", "tono": "red",
+                "icono": "bell", "titulo": "Membresías vencidas",
+                "texto": f"{resumen['vencidas']} socios necesitan renovar su plan.",
+            })
+        if int(resumen.get("riesgo_alto") or 0):
+            avisos.append({
+                "id": "global-riesgo", "tipo": "riesgo", "tono": "red",
+                "icono": "spark", "titulo": "Riesgo alto de abandono",
+                "texto": f"{resumen['riesgo_alto']} socios requieren contacto prioritario.",
+            })
+        if int(resumen.get("hoy") or 0):
+            avisos.append({
+                "id": "global-hoy", "tipo": "asistencia", "tono": "green",
+                "icono": "activity", "titulo": "Asistencias de hoy",
+                "texto": f"Se registraron {resumen['hoy']} ingresos el día de hoy.",
+            })
+        return avisos
+
+    if not _puede_ver(id_socio, usuario):
+        raise HTTPException(status_code=403, detail="No tienes acceso a estos avisos.")
+
+    with db.get_connection() as conn:
+        socio = _socio_o_404(conn, id_socio)
+        riesgo = db.fetch_one(
+            conn, "SELECT * FROM riesgo_socio WHERE id_socio = %s", (id_socio,)
+        )
+        venc = db.fetch_one(
+            conn, "SELECT * FROM v_vencimientos WHERE id_socio = %s", (id_socio,)
+        )
+        pendientes = db.fetch_all(
+            conn,
+            """
+            SELECT id_pago, plan_meses, monto_plan, saldo, fecha_limite_pago
+            FROM pagos
+            WHERE id_socio = %s AND estado_pago = 'pendiente'
+            ORDER BY fecha_limite_pago NULLS LAST
+            """,
+            (id_socio,),
+        )
+        asistencias = db.fetch_one(
+            conn,
+            """
+            SELECT COUNT(*) AS semana,
+                   MAX(fecha) AS ultima
+            FROM asistencias
+            WHERE id_socio = %s AND fecha >= CURRENT_DATE - INTERVAL '6 days'
+            """,
+            (id_socio,),
+        )
+        observaciones = db.fetch_all(
+            conn,
+            """
+            SELECT autor, texto, creado_en
+            FROM observaciones
+            WHERE id_socio = %s
+            ORDER BY creado_en DESC
+            LIMIT 5
+            """,
+            (id_socio,),
+        )
+
+    avisos: list[dict[str, Any]] = []
+    dias = venc.get("dias_restantes") if venc else None
+    if venc is not None and dias is not None:
+        if int(dias) < 0:
+            avisos.append({
+                "id": "membresia-vencida", "tipo": "membresia", "tono": "red",
+                "icono": "bell", "titulo": "Membresía vencida",
+                "texto": f"Tu plan venció el {venc.get('fecha_vencimiento')}. Acércate a recepción para renovarlo.",
+                "fecha": venc.get("fecha_vencimiento"),
+            })
+        elif int(dias) <= 7:
+            avisos.append({
+                "id": "membresia-por-vencer", "tipo": "membresia", "tono": "amber",
+                "icono": "card", "titulo": "Membresía por vencer",
+                "texto": f"Tu plan vence en {dias} días ({venc.get('fecha_vencimiento')}).",
+                "fecha": venc.get("fecha_vencimiento"),
+            })
+    for pago in pendientes:
+        avisos.append({
+            "id": f"pago-{pago['id_pago']}", "tipo": "pago",
+            "tono": "amber", "icono": "card", "titulo": "Saldo pendiente",
+            "texto": (
+                f"Debes completar S/ {float(pago.get('saldo') or 0):.2f} del plan. "
+                f"Fecha límite: {pago.get('fecha_limite_pago') or 'sin plazo'}."
+            ),
+            "fecha": pago.get("fecha_limite_pago"),
+        })
+    if riesgo and riesgo.get("nivel_riesgo") == "Alto":
+        avisos.append({
+            "id": "riesgo-alto", "tipo": "riesgo", "tono": "red", "icono": "spark",
+            "titulo": "Tu entrenador quiere verte",
+            "texto": riesgo.get("accion_seguimiento") or "Contacto prioritario del equipo.",
+        })
+    if riesgo and int(riesgo.get("cambiar_rutina") or 0) == 1:
+        avisos.append({
+            "id": "rutina-sugerida", "tipo": "rutina", "tono": "blue",
+            "icono": "clipboard", "titulo": "Rutina sugerida",
+            "texto": f"KNN recomienda {riesgo.get('rutina_recomendada')} para tu objetivo.",
+        })
+    if int((asistencias or {}).get("semana") or 0) == 0:
+        avisos.append({
+            "id": "sin-asistencia", "tipo": "asistencia", "tono": "blue",
+            "icono": "activity", "titulo": "Vuelve a entrenar",
+            "texto": "No registras visitas esta semana. ¡Te esperamos en el gimnasio!",
+        })
+    for obs in observaciones:
+        avisos.append({
+            "id": f"obs-{obs.get('creado_en')}", "tipo": "observacion",
+            "tono": "violet", "icono": "clipboard", "titulo": "Observación de tu entrenador",
+            "texto": str(obs.get("texto") or "")[:180],
+            "fecha": obs.get("creado_en"), "autor": obs.get("autor"),
+        })
+    return avisos
 
 
 @app.post("/socios", status_code=201)
@@ -609,6 +1693,21 @@ def crear_socio(
         for clave in ("nombre", "dni", "telefono", "email", "fecha_nacimiento", "activo")
     }
     id_socio = crudo.pop("id_socio", None)
+    if crudo.get("edad") is None:
+        nacimiento = identidad.get("fecha_nacimiento")
+        if nacimiento is not None:
+            hoy = date.today()
+            crudo["edad"] = max(
+                16,
+                min(
+                    100,
+                    hoy.year
+                    - nacimiento.year
+                    - ((hoy.month, hoy.day) < (nacimiento.month, nacimiento.day)),
+                ),
+            )
+        else:
+            crudo["edad"] = 25
     datos = _completar_socio(crudo)
     nombre = str(identidad["nombre"]).strip()
     dni = str(identidad["dni"]).strip()
@@ -693,6 +1792,27 @@ def crear_socio(
                     "UPDATE usuarios SET nombre = %s WHERE id_usuario = %s",
                     (nombre, usuario_socio["id_usuario"]),
                 )
+
+            db.execute(
+                conn,
+                """
+                INSERT INTO seguimiento_socio
+                    (id_socio, fecha, visitas_semana, progreso_meta, satisfaccion, registrado_por)
+                VALUES (%s, CURRENT_DATE, %s, %s, %s, %s)
+                ON CONFLICT (id_socio, fecha) DO UPDATE SET
+                    visitas_semana = EXCLUDED.visitas_semana,
+                    progreso_meta = EXCLUDED.progreso_meta,
+                    satisfaccion = EXCLUDED.satisfaccion,
+                    registrado_por = EXCLUDED.registrado_por
+                """,
+                (
+                    id_socio,
+                    float(datos.get("visitas_semana") or 0),
+                    float(datos.get("progreso_meta") or 0),
+                    int(datos.get("satisfaccion") or 3),
+                    usuario.get("email"),
+                ),
+            )
     except HTTPException:
         raise
     except (psycopg2.Error, RuntimeError) as exc:
@@ -758,7 +1878,7 @@ async def cargar_csv(
 @app.get("/riesgo")
 def listar_riesgo(
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=500),
+    limit: int = Query(100, ge=1, le=2000),
     nivel: Optional[str] = Query(None),
 ):
     if nivel is not None and nivel not in fitchain.NIVELES:
@@ -833,8 +1953,28 @@ def kpis():
                COUNT(*) FILTER (WHERE tiene_riesgo) AS riesgo,
                COUNT(*) FILTER (WHERE tiene_pago) AS pago,
                COUNT(*) FILTER (WHERE tiene_hash_fitchain) AS hash_fitchain,
+               COUNT(*) FILTER (WHERE tiene_saldo_pendiente) AS con_saldo_pendiente,
                COUNT(*) FILTER (WHERE tiene_seguimiento AND tiene_rutina
-                                      AND tiene_riesgo AND tiene_pago) AS completos
+                                      AND tiene_riesgo AND tiene_pago) AS completos,
+               (SELECT COUNT(*) FROM socios) AS socios_total,
+               (SELECT COUNT(*) FROM usuarios) AS usuarios_total,
+               (SELECT COUNT(*) FROM pagos) AS pagos_total,
+               (SELECT COUNT(*) FROM asistencias) AS asistencias_total,
+               (SELECT COUNT(*) FROM asistencias WHERE fecha = CURRENT_DATE) AS asistencias_hoy,
+               (SELECT COUNT(*) FROM pagos WHERE estado_pago = 'pendiente') AS pagos_pendientes,
+               (SELECT COALESCE(SUM(saldo), 0) FROM pagos
+                WHERE estado_pago = 'pendiente') AS saldo_pendiente,
+               (SELECT COALESCE(SUM(monto), 0) FROM pagos
+                WHERE estado_pago = 'pagado') AS ingresos_total,
+               (SELECT COUNT(*) FROM pagos
+                WHERE estado_pago = 'pagado'
+                  AND date_trunc('month', fecha_pago) = date_trunc('month', CURRENT_DATE)) AS pagos_mes,
+               (SELECT COALESCE(SUM(monto), 0) FROM pagos
+                WHERE estado_pago = 'pagado'
+                  AND date_trunc('month', fecha_pago) = date_trunc('month', CURRENT_DATE)) AS ingresos_mes,
+               (SELECT COUNT(*) FROM v_vencimientos WHERE dias_restantes < 0) AS membresias_vencidas,
+               (SELECT COUNT(*) FROM v_vencimientos WHERE dias_restantes BETWEEN 0 AND 7) AS por_vencer,
+               (SELECT COUNT(*) FROM v_vencimientos WHERE dias_restantes >= 0) AS membresias_activas
         FROM v_integracion
     """
     with db.get_connection() as conn:
@@ -1203,13 +2343,16 @@ def registrar_pago(
             fecha_pago,
             monto,
         )
-        pago["monto_plan"] = monto_plan
-        pago["saldo"] = saldo
-        pago["estado_pago"] = estado_pago
-        pago["fecha_limite_pago"] = fecha_limite_pago
-        pago["tipo"] = tipo
-        if padre is not None:
-            pago["id_pago_padre"] = int(padre["id_pago"])
+        # Los campos de cobranza NO se agregan al comprobante: el hash se calcula
+        # sobre el diccionario canónico y cualquier cambio posterior lo invalida.
+        cobranza = {
+            "monto_plan": monto_plan,
+            "saldo": saldo,
+            "estado_pago": estado_pago,
+            "fecha_limite_pago": fecha_limite_pago,
+            "tipo": tipo,
+            "id_pago_padre": int(padre["id_pago"]) if padre is not None else None,
+        }
 
         cadena.agregar_pago(pago)
         nuevos_bloques = cadena.minar_pendientes()
@@ -1230,7 +2373,9 @@ def registrar_pago(
         # 2) Recién ahora escribir en Supabase. Si falla, la cadena ya está confirmada.
         try:
             with db.get_connection() as conn:
-                id_pago_db = db.upsert_pago(conn, pago=pago, bloque=bloque.a_dict())
+                id_pago_db = db.upsert_pago(
+                    conn, pago=pago, bloque=bloque.a_dict(), cobranza=cobranza
+                )
                 if padre is not None:
                     db.execute(
                         conn,

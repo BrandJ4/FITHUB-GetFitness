@@ -30047,6 +30047,48 @@
       "hash_previo": "000beb18a71245ac766aa9ded9dc2e93c0be8e3560266bc0e541e7ed5c41881b",
       "nonce": 8145,
       "hash": "0000ff396431261fee59b924ee78385275b653bfde76884b81913af2089e4ffb"
+    },
+    {
+      "indice": 236,
+      "timestamp": "2026-12-03T11:11:59",
+      "pagos": [
+        {
+          "id_pago": "PAG-002328",
+          "id_socio": 1,
+          "plan_meses": 1,
+          "monto": 80.0,
+          "metodo": "Yape",
+          "fecha_vencimiento": "2027-01-03",
+          "fecha_pago": "2026-12-03",
+          "dias_retraso": 0,
+          "estado": "A tiempo",
+          "hash_pago": "645fa0a24d6ab6b9fa1fb3fb726c40ab7dfd5e5ff86c9775d6ffc0b62d004f16"
+        }
+      ],
+      "hash_previo": "0000ff396431261fee59b924ee78385275b653bfde76884b81913af2089e4ffb",
+      "nonce": 13671,
+      "hash": "0001b199007b5fe2333485f4350f5f6ead86f5d9eb03debd509524a84d5b684c"
+    },
+    {
+      "indice": 237,
+      "timestamp": "2026-12-03T14:18:20",
+      "pagos": [
+        {
+          "id_pago": "PAG-002329",
+          "id_socio": 385,
+          "plan_meses": 1,
+          "monto": 80.0,
+          "metodo": "Efectivo",
+          "fecha_vencimiento": "2027-01-03",
+          "fecha_pago": "2026-12-03",
+          "dias_retraso": 0,
+          "estado": "A tiempo",
+          "hash_pago": "e051b4e6b1aef3edcb932161d4ecd44becba2397d25c2fc8c3fcf44da885d78d"
+        }
+      ],
+      "hash_previo": "0001b199007b5fe2333485f4350f5f6ead86f5d9eb03debd509524a84d5b684c",
+      "nonce": 1589,
+      "hash": "000600d3bd6f3db11774ae0844b823816480a0c1b7feadd7916cb79394d88118"
     }
   ]
 }
